@@ -161,6 +161,8 @@ def register(app, connect, init):
                 data={'nombre':f'Faena Demo {i}','mandante':'Mandante ficticio','contrato':f'DEMO-{i}','estado':'Activo','ubicacion':'Demo','responsable':'Demo'}
                 c.execute("INSERT INTO operaciones(empresa_id,modulo,datos) SELECT %s,'faenas',%s WHERE NOT EXISTS(SELECT 1 FROM operaciones WHERE empresa_id=%s AND modulo='faenas' AND datos->>'nombre'=%s)",(eid,Json(data),eid,data['nombre']))
         print('Datos ficticios creados; sin archivos ni usuarios adicionales')
+    from demo31 import register_demo
+    register_demo(app, db)
     from full3 import register_full
     register_full(app, db, audit, admin)
     frontend=Path(__file__).resolve().parent.parent/'frontend'

@@ -137,7 +137,7 @@ def health():
                 cur.execute('SELECT 1')
         finally:
             conn.close()
-        return jsonify({'status': 'ok', 'database': 'connected', 'version': '3.0-candidate'})
+        return jsonify({'status': 'ok', 'database': 'connected', 'version': '3.1-demo'})
     except Exception:
         app.logger.exception("Error de conexión PostgreSQL")
         return jsonify({'status': 'error', 'database': 'unavailable'}), 503
@@ -618,7 +618,7 @@ def archivo_privado(filename):
                 data = body.read(20*1024*1024+1)
             if len(data)>20*1024*1024: return jsonify(error='Archivo demasiado grande'),413
             if not data: return jsonify(error='Archivo vacío'),422
-            response = send_file(io.BytesIO(data), download_name=key, mimetype=mimetypes.guess_type(key)[0] or 'application/octet-stream', as_attachment=attachment)
+            response = send_file(io.BytesIO(data), download_name=key.rsplit("/",1)[-1], mimetype=mimetypes.guess_type(key)[0] or 'application/octet-stream', as_attachment=attachment)
         else:
             response = send_from_directory(app.config['UPLOAD_FOLDER'], key, as_attachment=attachment)
         response.headers['Cache-Control']='private, no-store'
