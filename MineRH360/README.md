@@ -1,18 +1,25 @@
-# MineRH 360 Enterprise 2.0 — prototipo de pruebas
+# MineRH 360 Enterprise 2.1 — experimental
+Actualización acumulativa del ZIP original. No reemplazar producción. Antes de desplegar, confirmar que DATABASE_URL y R2 apuntan exclusivamente a recursos experimentales y crear respaldo de Neon.
 
-Proyecto completo acumulativo. No incluye archivos personales ni SQLite original. No usar datos reales.
+## Render (estructura del ZIP)
+Root Directory: MineRH360
+Build Command: pip install -r backend/requirements.txt
+Start Command: cd backend && sh start.sh
+Health Check: /api/health
+Mantener variables actuales del servicio experimental. No cambiar credenciales ni ejecutar database.py (SQLite histórico). Bootstrap conserva el usuario existente y añade una columna e índices Enterprise sin borrar registros. No necesita Vercel.
 
-## Render independiente
-Crear repositorio nuevo y subir el contenido de esta carpeta (backend y frontend al mismo nivel). Crear Web Service Python nuevo. Root Directory: backend. Build: pip install -r requirements.txt. Start: sh start.sh. Health check: /api/health. El mismo servidor sirve frontend y API; abrir /login.html. No necesita Vercel para esta prueba.
+## Cambios
+Centro operacional con navegación, indicadores reales, búsqueda, edición, eliminación, paginación, exportación por módulo. Nuevos registros de contratos, asistencia, vigencia de exámenes e inspecciones. Campos ampliados compatibles con registros antiguos. Escritura Enterprise limitada a Admin/SuperAdmin; auditoría transaccional de cambios Enterprise. Los módulos originales conservan sus rutas. Los índices originales de indices.sql siguen siendo opcionales y deben ejecutarse individualmente en Neon experimental.
 
-Variables: DATABASE_URL (Neon nuevo), SECRET_KEY (32+ caracteres aleatorios), BOOTSTRAP_USER (usuario elegido), BOOTSTRAP_PASSWORD (12+ caracteres). El arranque crea una empresa demo y administrador si el usuario no existe. No restablece contraseña existente. Opcional: R2_ACCOUNT_ID, R2_ACCESS_KEY, R2_SECRET_KEY, R2_BUCKET_NAME (bucket privado nuevo). Sin R2 los archivos locales pueden perderse al redesplegar. No reutilizar credenciales de producción. Ejecutar indices.sql individualmente en Neon después del primer arranque.
+## Datos ficticios (opcional)
+Desde una terminal con dependencias instaladas y variables del entorno experimental, dentro de backend, configurar ALLOW_DEMO_SEED=yes, DEMO_EMPRESA_ID con el ID confirmado de Empresa Demo, DEMO_COUNT (1–1000), y ejecutar `flask --app app seed-demo`. No se ejecuta al desplegar. Crea hasta 1000 trabajadores, 150 vehículos y 5 faenas ficticias, sin documentos ni usuarios adicionales. No usar en producción. Los identificadores DEMO no son RUT ni patentes reales.
 
-## Pruebas manuales
-1. Abrir /api/health y /login.html. Entrar con usuario bootstrap.
-2. Crear trabajador y vehículo ficticios; subir PDF ficticio y verificar alertas, documentos faltantes, visor y descarga.
-3. Abrir Centro operacional. Crear registros de cada módulo, paginar, exportar y revisar auditoría.
-4. Comprobar que API sin token devuelve 401 y empresa ajena devuelve 403. Crear segunda empresa de prueba por SQL administrado y repetir pruebas de aislamiento antes de cualquier uso real.
-5. Medir Chrome Performance y Network con datos ficticios; comparar con versión estable. No se ha medido capacidad.
+## Validación manual
+1. Salud, login y dashboard original; comprobar que los datos anteriores siguen presentes.
+2. Crear, editar, buscar, exportar y eliminar un registro ficticio en cada módulo. Verificar persistencia al recargar y auditoría.
+3. Probar usuario Analista: lectura permitida, cambios Enterprise rechazados. API sin token debe devolver 401; empresa ajena 403. Probar dos empresas experimentales y verificar que no se mezclen datos.
+4. Probar documentos originales y R2 privado; sin R2 el disco local puede perder archivos al redesplegar.
+5. Medir tiempos con DevTools antes/después de generar datos; no ejecutar carga masiva contra producción.
 
-## Límites
-Los módulos nuevos son registros básicos persistentes, no motores completos de turnos, mantenimiento ni acreditación por faena. No hay correo automático, recuperación segura, superadministración completa, pooling, versionado documental ni pruebas de integración. Las rutas originales de registro/recuperación/superadmin no están implementadas. Las fotos privadas requieren adaptación adicional del frontend. Auditoría básica posterior a respuesta, no transaccional. No es una versión comercial segura. Validación de sintaxis Python/JS únicamente; faltan dependencias locales y PostgreSQL para pruebas reales.
+## Límites y pruebas
+Validación estática Python y JavaScript mediante `python tests/check.py` (requiere Node), y sintaxis shell. No se ha ejecutado PostgreSQL, Flask ni navegador en este entorno. No se ha comprobado el despliegue. Los nuevos módulos siguen siendo registros operacionales JSONB, no motores relacionales de planificación, asistencia, acreditación, salud ni mantenimiento. No hay calendario avanzado, versionado de archivos, reportes PDF, notificaciones, recuperación segura, superadministración completa, revocación de tokens, pooling ni pruebas de carga. Auditoría de rutas originales sigue siendo posterior a la respuesta. No se certifica seguridad comercial. No usar datos personales reales ni información médica. Los enlaces de registro/recuperación/superadmin originales pueden seguir sin backend; fotos privadas pendientes de verificación.

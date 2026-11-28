@@ -111,6 +111,7 @@ def authorize_api():
     if not g.user: return jsonify({'error': 'Sesión inválida'}), 401
     body = request.get_json(silent=True) if request.is_json else request.form
     if body is None: body = {}
+    if request.is_json and not isinstance(body, dict): return jsonify(error="Formato inválido"), 400
     for source in (request.args, body):
         if 'empresa_id' in source and str(source['empresa_id']) != str(g.user['empresa_id']):
             return jsonify({'error': 'Empresa no autorizada'}), 403
@@ -576,7 +577,8 @@ def crear_usuario():
     empresa_id = data.get('empresa_id')
     conn = get_db_connection(); cur = conn.cursor()
     try:
-        hashed = generate_password_hash(data.get('password'))
+        if not isinstance(data.get('password'), str) or len(data['password']) < 12: return jsonify(error='Contraseña mínima: 12 caracteres'), 400
+        hashed = generate_password_hash(data['password'])
         cur.execute('INSERT INTO usuarios (empresa_id, username, nombre_real, password, rol) VALUES (%s, %s, %s, %s, %s)', 
                     (empresa_id, data.get('username'), data.get('nombre_real'), hashed, data.get('rol', 'Analista')))
         conn.commit()
