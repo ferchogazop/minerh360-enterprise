@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineRH 360 - Usuarios del Sistema</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script>
+        if (!localStorage.getItem('usuarioLogueado')) window.location.href = 'login.html';
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('modoOscuro') === 'true') document.body.classList.add('dark-mode');
+        });
+        function toggleModoOscuro() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('modoOscuro', document.body.classList.contains('dark-mode'));
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-sidebar { background-color: #0b1f3a; }
+        .bg-topbar { background-color: #0d2a4d; }
+        .text-teal { color: #00a896; }
+        .bg-teal { background-color: #00a896; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .animate-slide-in { animation: slideIn 0.3s ease-out forwards; }
+    </style>
+<script src="js/session.js"></script>
+</head>
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-sidebar text-white flex flex-col hidden md:flex">
+        <div class="h-16 flex items-center px-6 border-b border-gray-700">
+            <i class="fa-solid fa-snowflake text-2xl mr-3 text-teal"></i>
+            <span class="font-bold text-lg tracking-wide" id="nombre-empresa-sidebar">Cargando...</span>
+        </div>
+        <nav class="flex-1 py-4">
+            <a href="inicio.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-house w-6"></i> Inicio</a>
+            <a href="trabajadores.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-users w-6"></i> Personal de Faena</a>
+            <a href="usuarios.html" class="flex items-center px-6 py-3 bg-teal text-white font-medium shadow-inner"><i class="fa-solid fa-user-tie w-6"></i> Usuarios del Sistema</a>
+            <a href="index.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-regular fa-folder-open w-6"></i> Documentos</a>
+            <a href="alertas.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-regular fa-bell w-6"></i> Alertas y vencimientos</a>
+            <a href="reportes.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-chart-simple w-6"></i> Reportes</a>
+            <a href="configuracion.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-gear w-6"></i> Configuración</a>
+        <a href="enterprise.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white">Centro operacional</a></nav>
+        <div class="p-4 border-t border-gray-700">
+            <div class="flex items-center text-teal">
+                <i class="fa-solid fa-mountain text-2xl mr-2"></i>
+                <div><div class="font-bold text-white">MineRH 360</div><div class="text-xs text-gray-400">v1.0</div></div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-topbar text-white flex items-center justify-between px-6 shadow-md z-10">
+            <div class="flex items-center">
+                <i class="fa-solid fa-mountain text-3xl text-teal mr-3"></i>
+                <h1 class="text-2xl font-bold mr-4">MineRH 360</h1>
+                <span class="text-gray-300 text-sm hidden lg:block">Equipo Administrativo</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                
+                <div onclick="cerrarSesion()" class="flex items-center border border-gray-600 rounded-full pl-1 pr-3 py-1 cursor-pointer hover:bg-gray-800 transition">
+                    <div id="contenedor-foto" class="bg-teal h-8 w-8 rounded-full flex items-center justify-center font-bold mr-2 uppercase overflow-hidden border border-gray-500">
+                        <img id="foto-usuario" src="" class="w-full h-full object-cover hidden">
+                        <span id="inicial-usuario">U</span>
+                    </div>
+                    <span class="text-sm" id="nombre-usuario">Cargando...</span>
+                    <i class="fa-solid fa-power-off text-xs ml-2 text-red-400"></i>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 relative">
+            <div class="flex justify-between items-center mb-6 animate-fade-in">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-user-tie text-4xl text-teal mr-4"></i>
+                    <div><h2 class="text-2xl font-bold text-gray-800">Usuarios del Sistema</h2><p class="text-gray-500 text-sm">Cuentas de acceso para administración</p></div>
+                </div>
+                <button id="btn-nuevo-usuario" onclick="abrirModalUsuario()" class="bg-teal hover:bg-teal-700 text-white px-4 py-2 rounded-md font-medium flex items-center shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-plus mr-2"></i> Nuevo Usuario
+                </button>
+            </div>
+
+            <div class="bg-white rounded-lg shadow border border-gray-200 animate-fade-in" style="animation-delay: 0s;">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-[#0b1f3a] text-white">
+                            <tr>
+                                <th class="p-4 font-medium">Usuario (Login)</th>
+                                <th class="p-4 font-medium">Rol Administrativo</th>
+                                <th class="p-4 font-medium text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-usuarios" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="loader" class="absolute inset-0 bg-white bg-opacity-70 flex items-center justify-center z-40 hidden"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-teal"></div></div>
+        </main>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- MODAL NUEVO USUARIO -->
+    <div id="modalUsuario" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-md p-6 transform transition-transform duration-300 scale-95 opacity-0" id="modalUsuarioContenido">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Registrar Usuario Admin</h3>
+                <button onclick="cerrarModalUsuario()" class="text-gray-500 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="formUsuario" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nombre de Usuario (Login)</label>
+                    <input type="text" name="username" required placeholder="Ej: juan.analista" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Contraseña de Acceso</label>
+                    <input type="text" name="password" required placeholder="Ej: 123456" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Rol Administrativo</label>
+                    <select name="rol" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none">
+                        <option value="Admin">Jefe de Recursos Humanos</option>
+                        <option value="Analista">Analista de RRHH</option>
+                        <option value="Prevencionista">Prevencionista HSEC</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="cerrarModalUsuario()" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition">Cancelar</button>
+                    <button type="submit" class="bg-teal text-white px-4 py-2 rounded-md font-medium hover:bg-teal-700 shadow transition">Crear Cuenta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        const empresaId = localStorage.getItem('empresaId');
+        const empresaNombre = localStorage.getItem('empresaNombre');
+
+        function mostrarToast(mensaje, tipo = 'success') {
+            const contenedor = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bgClass = tipo === 'success' ? 'bg-green-500' : 'bg-red-500';
+            let icono = tipo === 'success' ? 'fa-check-circle' : 'fa-circle-xmark';
+            toast.className = `${bgClass} text-white px-6 py-3 rounded-lg shadow-lg flex items-center animate-slide-in transform transition-all duration-300 mb-2`;
+            toast.innerHTML = `<i class="fa-solid ${icono} mr-3 text-lg"></i> <span class="font-medium">${mensaje}</span>`;
+            contenedor.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        async function cargarUsuarios() {
+            const loader = document.getElementById('loader');
+            if(loader) loader.classList.remove('hidden');
+            try {
+                const res = await fetch(`${API_URL}/usuarios?empresa_id=${empresaId}`);
+                const usuarios = await res.json();
+                const tabla = document.getElementById('tabla-usuarios');
+                tabla.innerHTML = '';
+
+                usuarios.forEach(u => {
+                    let badgeRol = '';
+                    if(u.rol === 'Admin') badgeRol = '<span class="bg-purple-100 text-purple-700 px-2 py-1 rounded text-xs font-bold">Jefe de RRHH</span>';
+                    else if(u.rol === 'Analista') badgeRol = '<span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-bold">Analista</span>';
+                    else badgeRol = '<span class="bg-orange-100 text-orange-700 px-2 py-1 rounded text-xs font-bold">Prevencionista</span>';
+
+                    tabla.insertAdjacentHTML("beforeend", `
+                        <tr class="hover:bg-gray-50 transition duration-150 animate-fade-in">
+                            <td class="p-4 font-medium text-gray-800">${u.username}</td>
+                            <td class="p-4">${badgeRol}</td>
+                            <td class="p-4 text-center">
+                                <button onclick="eliminarUsuario(${u.id})" class="text-red-500 hover:text-red-700 transition transform hover:scale-110"><i class="fa-solid fa-trash-can"></i></button>
+                            </td>
+                        </tr>
+                    `);
+                });
+            } catch (error) { mostrarToast("Error al cargar usuarios", "error"); } 
+            finally { if(loader) loader.classList.add('hidden'); }
+        }
+
+        function abrirModalUsuario() { 
+            const modal = document.getElementById('modalUsuario');
+            const contenido = document.getElementById('modalUsuarioContenido');
+            modal.classList.remove('hidden');
+            setTimeout(() => { contenido.classList.remove('scale-95', 'opacity-0'); contenido.classList.add('scale-100', 'opacity-100'); }, 10);
+        }
+        function cerrarModalUsuario() { 
+            const modal = document.getElementById('modalUsuario');
+            const contenido = document.getElementById('modalUsuarioContenido');
+            contenido.classList.remove('scale-100', 'opacity-100'); contenido.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); document.getElementById('formUsuario').reset(); }, 300);
+        }
+
+        document.getElementById('formUsuario').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+            data.empresa_id = empresaId;
+
+            try {
+                const res = await fetch(`${API_URL}/usuarios`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    mostrarToast('Usuario administrativo creado', 'success');
+                    cerrarModalUsuario();
+                    cargarUsuarios();
+                } else {
+                    const error = await res.json();
+                    mostrarToast(error.error || 'Error al crear', 'error');
+                }
+            } catch (error) { mostrarToast("Error de conexión", "error"); }
+        });
+
+        async function eliminarUsuario(id) {
+            if(confirm('¿Eliminar esta cuenta de acceso?')) {
+                try {
+                    await fetch(`${API_URL}/usuarios/${id}`, { method: 'DELETE' });
+                    mostrarToast('Usuario eliminado', 'success');
+                    cargarUsuarios();
+                } catch (error) { mostrarToast("Error al eliminar", "error"); }
+            }
+        }
+
+        const usuarioActivo = localStorage.getItem('usuarioLogueado');
+        const nombreRealActivo = localStorage.getItem('nombreRealUsuario') || usuarioActivo;
+        const fotoUsuario = localStorage.getItem('fotoUsuario');
+
+        if(empresaNombre) document.getElementById('nombre-empresa-sidebar').innerText = empresaNombre;
+        if(usuarioActivo) {
+            document.getElementById('nombre-usuario').innerText = nombreRealActivo;
+            if(fotoUsuario && fotoUsuario !== 'null' && fotoUsuario !== '') {
+                const img = document.getElementById('foto-usuario');
+                const inicial = document.getElementById('inicial-usuario');
+                img.src = `${API_URL}/ver/${fotoUsuario}`;
+                img.classList.remove('hidden');
+                inicial.classList.add('hidden');
+            } else {
+                document.getElementById('inicial-usuario').innerText = nombreRealActivo.charAt(0).toUpperCase();
+            }
+        }
+
+        function cerrarSesion() { sessionStorage.removeItem('minerhToken'); localStorage.clear(); window.location.href = 'login.html'; }
+        document.addEventListener('DOMContentLoaded', cargarUsuarios);
+    </script>
+</body>
+</html>

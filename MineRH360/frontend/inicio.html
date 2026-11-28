@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineRH 360 - Inicio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/styles.css">
+
+    <script>
+        if (!localStorage.getItem('usuarioLogueado')) {
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('modoOscuro') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+        });
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-sidebar { background-color: #0b1f3a; }
+        .bg-topbar { background-color: #0d2a4d; }
+        .text-teal { color: #00a896; }
+        .bg-teal { background-color: #00a896; }
+    </style>
+<script src="js/session.js"></script>
+</head>
+
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+
+    <!-- MENÚ LATERAL -->
+
+    <aside class="w-64 bg-sidebar text-white flex flex-col hidden md:flex">
+
+        <div class="h-16 flex items-center px-6 border-b border-gray-700">
+            <i class="fa-solid fa-snowflake text-2xl mr-3 text-teal" id="sidebar-icon"></i>
+            <span class="font-bold text-lg tracking-wide" id="nombre-empresa-sidebar">
+                Cargando...
+            </span>
+        </div>
+
+        <nav class="flex-1 py-4">
+
+            <a href="inicio.html" class="flex items-center px-6 py-3 bg-teal text-white font-medium shadow-inner">
+                <i class="fa-solid fa-house w-6"></i> Inicio
+            </a>
+
+            <a href="trabajadores.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200">
+                <i class="fa-solid fa-users w-6"></i> Personal de Faena
+            </a>
+
+            <a href="usuarios.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200">
+                <i class="fa-solid fa-user-tie w-6"></i> Usuarios del Sistema
+            </a>
+
+            <a href="index.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200">
+                <i class="fa-regular fa-folder-open w-6"></i> Documentos
+            </a>
+
+            <a href="vehiculos.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200">
+                <i class="fa-solid fa-truck w-6"></i> Vehículos
+            </a>
+
+            <a href="alertas.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200">
+                <i class="fa-regular fa-bell w-6"></i> Alertas
+            </a>
+
+            <a href="reportes.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200">
+                <i class="fa-solid fa-chart-simple w-6"></i> Reportes
+            </a>
+
+            <a href="configuracion.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200">
+                <i class="fa-solid fa-gear w-6"></i> Configuración
+            </a>
+
+        <a href="enterprise.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white">Centro operacional</a></nav>
+
+        <div class="p-4 border-t border-gray-700">
+            <div class="flex items-center text-teal">
+                <i class="fa-solid fa-mountain text-2xl mr-2"></i>
+                <div>
+                    <div class="font-bold text-white">MineRH 360</div>
+                    <div class="text-xs text-gray-400">v1.0</div>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+
+        <header class="h-16 bg-topbar text-white flex items-center justify-between px-6 shadow-md z-10">
+
+            <div class="flex items-center">
+                <i class="fa-solid fa-mountain text-3xl text-teal mr-3"></i>
+                <h1 class="text-2xl font-bold mr-4">MineRH 360</h1>
+                <span class="text-gray-300 text-sm hidden lg:block">
+                    Panel de Control
+                </span>
+            </div>
+
+            <div class="flex items-center space-x-4">
+
+                <div class="relative">
+
+                    <div onclick="toggleUserMenu()" class="user-profile-btn flex items-center border border-gray-600 rounded-full pl-1 pr-3 py-1 cursor-pointer hover:bg-gray-800 transition">
+
+                        <div class="bg-teal h-8 w-8 rounded-full flex items-center justify-center font-bold mr-2 uppercase overflow-hidden border border-gray-500">
+                            <img id="foto-usuario" src="" class="w-full h-full object-cover hidden">
+                            <span id="inicial-usuario">U</span>
+                        </div>
+
+                        <span class="text-sm" id="nombre-usuario">
+                            Cargando...
+                        </span>
+
+                        <i class="fa-solid fa-chevron-down text-xs ml-2"></i>
+
+                    </div>
+
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 z-50 overflow-hidden animate-fade-in">
+
+                        <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
+                            <p class="text-xs text-gray-500">
+                                Sesión iniciada como
+                            </p>
+
+                            <p class="text-sm font-bold text-gray-800 truncate" id="menu-nombre">
+                                Usuario
+                            </p>
+                        </div>
+
+                        <a href="configuracion.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa-solid fa-gear mr-2 w-4"></i>
+                            Configuración
+                        </a>
+
+                        <a href="#" onclick="cerrarSesion()" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 font-medium">
+                            <i class="fa-solid fa-power-off mr-2 w-4"></i>
+                            Cerrar Sesión
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- DASHBOARD -->
+
+        <main class="flex-1 overflow-y-auto p-6">
+
+            <div class="mb-6 animate-fade-in">
+
+                <h2 class="text-2xl font-bold text-gray-800">
+                    ¡Bienvenido a MineRH 360!
+                </h2>
+
+                <p class="text-gray-500 text-sm">
+                    Resumen general del estado de la empresa.
+                </p>
+
+            </div>
+
+            <!-- GRÁFICO Y ALERTAS DE PERSONAL -->
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6 animate-fade-in">
+
+                <div class="glass p-6 rounded-lg border border-gray-200 col-span-1">
+
+                    <h3 class="font-bold text-gray-800 mb-4 border-b pb-2">
+                        Estado de Documentos
+                    </h3>
+
+                    <div class="relative h-64 flex justify-center items-center">
+                        <canvas id="graficoEstados"></canvas>
+                    </div>
+
+                </div>
+
+                <div class="glass p-6 rounded-lg border border-gray-200 col-span-2">
+
+                    <div class="flex justify-between items-center mb-4 border-b pb-2">
+
+                        <h3 class="font-bold text-gray-800 text-red-600">
+                            <i class="fa-solid fa-triangle-exclamation mr-2"></i>
+                            Alertas de Personal
+                        </h3>
+
+                        <a href="index.html" class="text-sm text-teal hover:underline">
+                            Ver documentos
+                        </a>
+
+                    </div>
+
+                    <div class="space-y-3 max-h-64 overflow-y-auto" id="lista-alertas">
+                        <p class="text-gray-500 text-sm">
+                            Cargando...
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ALERTAS Y DOCUMENTACIÓN DE VEHÍCULOS -->
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 animate-fade-in">
+
+                <div class="glass p-6 rounded-lg border border-gray-200">
+
+                    <h3 class="font-bold text-gray-800 text-orange-600 mb-4 border-b pb-2">
+                        <i class="fa-solid fa-truck mr-2"></i>
+                        Vehículos: Por Vencer
+                    </h3>
+
+                    <div class="overflow-x-auto">
+
+                        <table class="w-full text-sm text-left">
+
+                            <thead class="bg-gray-50 text-gray-600">
+                                <tr>
+                                    <th class="p-3">Patente</th>
+                                    <th class="p-3">Doc</th>
+                                    <th class="p-3">Vencimiento</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="tabla-alertas-vehiculos" class="divide-y divide-gray-100">
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <div class="glass p-6 rounded-lg border border-gray-200">
+
+                    <h3 class="font-bold text-gray-800 text-red-600 mb-4 border-b pb-2">
+                        <i class="fa-solid fa-file-circle-xmark mr-2"></i>
+                        Vehículos: Docs Faltantes
+                    </h3>
+
+                    <div class="overflow-x-auto">
+
+                        <table class="w-full text-sm text-left">
+
+                            <thead class="bg-gray-50 text-gray-600">
+                                <tr>
+                                    <th class="p-3">Patente</th>
+                                    <th class="p-3">Faltantes</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="tabla-acreditacion-vehiculos" class="divide-y divide-gray-100">
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ACREDITACIÓN DEL PERSONAL -->
+
+            <div class="glass p-6 rounded-lg border border-gray-200 animate-fade-in">
+
+                <h3 class="font-bold text-gray-800 text-yellow-600 mb-4 border-b pb-2">
+                    <i class="fa-solid fa-user-xmark mr-2"></i>
+                    Acreditación Incompleta (Personal)
+                </h3>
+
+                <div class="overflow-x-auto">
+
+                    <table class="w-full text-sm text-left">
+
+                        <thead class="bg-gray-50 text-gray-600">
+
+                            <tr>
+                                <th class="p-3">Trabajador</th>
+                                <th class="p-3">Categoría</th>
+                                <th class="p-3">Faltantes</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="tabla-acreditacion" class="divide-y divide-gray-100">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        const API_URL = '/api';
+
+        const empresaId = localStorage.getItem('empresaId');
+
+        // SOLICITUDES AL SERVIDOR
+
+        async function solicitar(url) {
+
+            const res = await fetch(url, {
+                signal: AbortSignal.timeout(60000)
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+
+            return res;
+        }
+
+        // MOSTRAR ERRORES DE CONEXIÓN
+
+        function mostrarError(id, columnas) {
+
+            const el = document.getElementById(id);
+
+            const msg = 'No se pudo cargar la información. Recarga la página.';
+
+            el.innerHTML = columnas
+                ? `<tr>
+                    <td colspan="${columnas}" class="p-3 text-red-600">
+                        ${msg}
+                    </td>
+                   </tr>`
+                : `<p class="text-red-600">${msg}</p>`;
+        }
+
+        function escapar(v) {
+
+            const el = document.createElement('span');
+
+            el.textContent = v ?? '';
+
+            return el.innerHTML;
+        }
+
+        // MENÚ DE USUARIO
+
+        function toggleUserMenu() {
+            document.getElementById('user-menu').classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', function(event) {
+
+            const menu = document.getElementById('user-menu');
+
+            if (
+                menu &&
+                !menu.contains(event.target) &&
+                !event.target.closest('.user-profile-btn')
+            ) {
+                menu.classList.add('hidden');
+            }
+
+        });
+
+        function cerrarSesion() {
+
+            sessionStorage.removeItem('minerhToken'); localStorage.clear();
+
+            window.location.href = 'login.html';
+        }
+
+        // GRÁFICO DE DOCUMENTACIÓN
+
+        async function cargarGrafico() {
+
+            try {
+
+                const res = await solicitar(
+                    `${API_URL}/estadisticas?empresa_id=${empresaId}`
+                );
+
+                const stats = await res.json();
+
+                const ctx = document.getElementById('graficoEstados').getContext('2d');
+
+                new Chart(ctx, {
+
+                    type: 'doughnut',
+
+                    data: {
+
+                        labels: [
+                            'Vigentes',
+                            'Por Vencer',
+                            'Vencidos',
+                            'Pendientes'
+                        ],
+
+                        datasets: [{
+
+                            data: [
+                                stats.vigentes,
+                                stats.por_vencer,
+                                stats.vencidos,
+                                stats.pendientes
+                            ],
+
+                            backgroundColor: [
+                                '#10b981',
+                                '#f59e0b',
+                                '#ef4444',
+                                '#9ca3af'
+                            ],
+
+                            borderWidth: 0
+
+                        }]
+
+                    },
+
+                    options: {
+
+                        cutout: '70%',
+
+                        plugins: {
+
+                            legend: {
+                                position: 'bottom'
+                            },
+
+                            tooltip: {
+
+                                backgroundColor: '#0f172a',
+                                titleColor: '#fff',
+                                bodyColor: '#cbd5e1',
+                                padding: 12,
+                                cornerRadius: 8,
+
+                                callbacks: {
+
+                                    label: function(context) {
+
+                                        let label = context.label || '';
+
+                                        let value = context.parsed;
+
+                                        let total = context.dataset.data.reduce(
+                                            (a, b) => a + b, 0
+                                        );
+
+                                        let percentage = total > 0
+                                            ? Math.round((value / total) * 100)
+                                            : 0;
+
+                                        return ` ${label}: ${value} (${percentage}%)`;
+
+                                    }
+
+                                }
+
+                            }
+
+                        },
+
+                        animation: {
+                            animateScale: true,
+                            animateRotate: true,
+                            duration: 200,
+                            easing: 'easeOutQuart'
+                        }
+
+                    }
+
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+            }
+
+        }
+
+        // ALERTAS DE PERSONAL
+
+        async function cargarAlertasPersonal() {
+
+            try {
+
+                const res = await solicitar(
+                    `${API_URL}/alertas?empresa_id=${empresaId}`
+                );
+
+                const alertas = await res.json();
+
+                const contenedor = document.getElementById('lista-alertas');
+
+                contenedor.innerHTML = '';
+
+                if (alertas.length === 0) {
+
+                    contenedor.innerHTML = `
+                        <p class="text-green-600 text-sm">
+                            No hay alertas de personal.
+                        </p>
+                    `;
+
+                    return;
+
+                }
+
+                alertas.slice(0, 5).forEach(a => {
+
+                    const color = a.estado === 'Vencido'
+                        ? 'red'
+                        : 'yellow';
+
+                    contenedor.insertAdjacentHTML("beforeend", `
+
+                        <div class="flex items-center justify-between p-3 bg-${color}-50 border border-${color}-100 rounded-lg mb-2">
+
+                            <div>
+
+                                <p class="font-medium text-gray-800 text-sm">
+                                    ${escapar(a.nombre)}
+                                </p>
+
+                                <p class="text-xs text-gray-500">
+                                    ${escapar(a.trabajador)}
+                                </p>
+
+                            </div>
+
+                            <span class="text-xs font-bold text-${color}-700 uppercase">
+                                ${escapar(a.estado)}
+                            </span>
+
+                        </div>
+
+                    `);
+
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+                mostrarError('lista-alertas', 0);
+
+            }
+
+        }
+
+        // ALERTAS DE VEHÍCULOS
+
+        async function cargarAlertasVehiculos() {
+
+            try {
+
+                const res = await solicitar(
+                    `${API_URL}/alertas-vehiculos?empresa_id=${empresaId}`
+                );
+
+                const alertas = await res.json();
+
+                const tabla = document.getElementById('tabla-alertas-vehiculos');
+
+                tabla.innerHTML = '';
+
+                if (alertas.length === 0) {
+
+                    tabla.innerHTML = `
+                        <tr>
+                            <td colspan="3" class="p-3 text-center text-green-600">
+                                Sin alertas.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+
+                }
+
+                alertas.forEach(a => {
+
+                    const color = a.estado === 'Vencido'
+                        ? 'red'
+                        : 'yellow';
+
+                    tabla.insertAdjacentHTML("beforeend", `
+
+                        <tr>
+
+                            <td class="p-3 font-bold">
+                                ${escapar(a.vehiculo_patente)}
+                            </td>
+
+                            <td class="p-3">
+                                ${escapar(a.tipo)}
+                            </td>
+
+                            <td class="p-3">
+
+                                <span class="bg-${color}-100 text-${color}-700 px-2 py-1 rounded text-xs font-bold">
+                                    ${escapar(a.fecha_vencimiento)}
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                    `);
+
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+                mostrarError('tabla-alertas-vehiculos', 3);
+
+            }
+
+        }
+
+        // DOCUMENTOS FALTANTES DE VEHÍCULOS
+
+        async function cargarAcreditacionVehiculos() {
+
+            try {
+
+                const res = await solicitar(
+                    `${API_URL}/acreditacion/vehiculos-faltantes?empresa_id=${empresaId}`
+                );
+
+                const alertas = await res.json();
+
+                const tabla = document.getElementById(
+                    'tabla-acreditacion-vehiculos'
+                );
+
+                tabla.innerHTML = '';
+
+                if (alertas.length === 0) {
+
+                    tabla.innerHTML = `
+
+                        <tr>
+                            <td colspan="2" class="p-3 text-center text-green-600">
+                                Todo en orden.
+                            </td>
+                        </tr>
+
+                    `;
+
+                    return;
+
+                }
+
+                alertas.forEach(a => {
+
+                    const etiquetas = a.documentos_faltantes.map(doc => `
+
+                        <span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs mr-1 mb-1 inline-block">
+                            ${escapar(doc)}
+                        </span>
+
+                    `).join('');
+
+                    tabla.insertAdjacentHTML("beforeend", `
+
+                        <tr>
+
+                            <td class="p-3 font-bold">
+                                ${escapar(a.patente)}
+                            </td>
+
+                            <td class="p-3">
+                                ${etiquetas}
+                            </td>
+
+                        </tr>
+
+                    `);
+
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+                mostrarError('tabla-acreditacion-vehiculos', 2);
+
+            }
+
+        }
+
+        // DOCUMENTOS FALTANTES DEL PERSONAL
+
+        async function cargarAcreditacion() {
+
+            try {
+
+                const res = await solicitar(
+                    `${API_URL}/acreditacion/trabajadores-faltantes?empresa_id=${empresaId}`
+                );
+
+                const trabajadores = await res.json();
+
+                const tabla = document.getElementById('tabla-acreditacion');
+
+                tabla.innerHTML = '';
+
+                let countFaltantes = trabajadores.length;
+
+                for (const t of trabajadores) {
+
+                    const etiquetas = t.documentos_faltantes.map(doc => `
+
+                        <span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs mr-1 mb-1 inline-block">
+                            ${escapar(doc)}
+                        </span>
+
+                    `).join('');
+
+                    tabla.insertAdjacentHTML("beforeend", `
+
+                        <tr>
+
+                            <td class="p-3">
+
+                                <div class="font-medium">
+                                    ${escapar(t.nombre)}
+                                </div>
+
+                                <div class="text-xs text-gray-500">
+                                    ${escapar(t.rut)}
+                                </div>
+
+                            </td>
+
+                            <td class="p-3">
+                                ${escapar(t.categoria)}
+                            </td>
+
+                            <td class="p-3">
+                                ${etiquetas}
+                            </td>
+
+                        </tr>
+
+                    `);
+
+                }
+
+                if (countFaltantes === 0) {
+
+                    tabla.innerHTML = `
+
+                        <tr>
+                            <td colspan="3" class="p-3 text-center text-green-600">
+                                Todo en orden.
+                            </td>
+                        </tr>
+
+                    `;
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+                mostrarError('tabla-acreditacion', 3);
+
+            }
+
+        }
+
+        // INICIALIZACIÓN DEL DASHBOARD
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const nombre =
+                localStorage.getItem('nombreRealUsuario') ||
+                localStorage.getItem('usuarioLogueado') ||
+                'Usuario';
+
+            document.getElementById('nombre-empresa-sidebar').textContent =
+                localStorage.getItem('empresaNombre') || 'MineRH 360';
+
+            document.getElementById('nombre-usuario').textContent =
+                nombre;
+
+            document.getElementById('menu-nombre').textContent =
+                nombre;
+
+            document.getElementById('inicial-usuario').textContent =
+                nombre.charAt(0).toUpperCase();
+
+            cargarGrafico();
+
+            cargarAlertasPersonal();
+
+            cargarAlertasVehiculos();
+
+            cargarAcreditacionVehiculos();
+
+            cargarAcreditacion();
+
+        });
+
+    </script>
+
+</body>
+</html>

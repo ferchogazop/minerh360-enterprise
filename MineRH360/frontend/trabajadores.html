@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineRH 360 - Personal de Faena</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!localStorage.getItem('usuarioLogueado')) { window.location.href = 'login.html'; return; }
+            if (localStorage.getItem('rolUsuario') !== 'Admin') {
+                const menuReportes = document.querySelector('a[href="reportes.html"]');
+                if (menuReportes) menuReportes.style.display = 'none';
+                const btnNuevo = document.getElementById('btn-nuevo-trabajador');
+                if (btnNuevo) btnNuevo.style.display = 'none';
+                const btnMasivo = document.getElementById('btn-masivo');
+                if (btnMasivo) btnMasivo.style.display = 'none';
+            }
+            if (localStorage.getItem('modoOscuro') === 'true') document.body.classList.add('dark-mode');
+        });
+        function toggleModoOscuro() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('modoOscuro', document.body.classList.contains('dark-mode'));
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-sidebar { background-color: #0b1f3a; }
+        .bg-topbar { background-color: #0d2a4d; }
+        .text-teal { color: #00a896; }
+        .bg-teal { background-color: #00a896; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .animate-slide-in { animation: slideIn 0.3s ease-out forwards; }
+    </style>
+<script src="js/session.js"></script>
+</head>
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-sidebar text-white flex flex-col hidden md:flex">
+        <div class="h-16 flex items-center px-6 border-b border-gray-700">
+            <i class="fa-solid fa-snowflake text-2xl mr-3 text-teal"></i>
+            <span class="font-bold text-lg tracking-wide" id="nombre-empresa-sidebar">Cargando...</span>
+        </div>
+        <nav class="flex-1 py-4">
+            <a href="inicio.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-house w-6"></i> Inicio</a>
+            <a href="trabajadores.html" class="flex items-center px-6 py-3 bg-teal text-white font-medium shadow-inner"><i class="fa-solid fa-users w-6"></i> Personal de Faena</a>
+            <a href="usuarios.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-user-tie w-6"></i> Usuarios del Sistema</a>
+            <a href="index.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-regular fa-folder-open w-6"></i> Documentos</a>
+            <a href="vehiculos.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-truck w-6"></i> Vehículos</a>
+            <a href="alertas.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-regular fa-bell w-6"></i> Alertas</a>
+            <a href="reportes.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-chart-simple w-6"></i> Reportes</a>
+            <a href="configuracion.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-gear w-6"></i> Configuración</a>
+        <a href="enterprise.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white">Centro operacional</a></nav>
+        <div class="p-4 border-t border-gray-700">
+            <div class="flex items-center text-teal">
+                <i class="fa-solid fa-mountain text-2xl mr-2"></i>
+                <div><div class="font-bold text-white">MineRH 360</div><div class="text-xs text-gray-400">v1.0</div></div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-topbar text-white flex items-center justify-between px-6 shadow-md z-10">
+            <div class="flex items-center">
+                <i class="fa-solid fa-mountain text-3xl text-teal mr-3"></i>
+                <h1 class="text-2xl font-bold mr-4">MineRH 360</h1>
+                <span class="text-gray-300 text-sm hidden lg:block">Gestión de Personas</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                
+                <!-- PERFIL CON NOMBRE CORREGIDO -->
+                <div onclick="cerrarSesion()" class="flex items-center border border-gray-600 rounded-full pl-1 pr-3 py-1 cursor-pointer hover:bg-gray-800 transition">
+                    <div id="contenedor-foto" class="bg-teal h-8 w-8 rounded-full flex items-center justify-center font-bold mr-2 uppercase overflow-hidden border border-gray-500">
+                        <img id="foto-usuario" src="" class="w-full h-full object-cover hidden">
+                        <span id="inicial-usuario">U</span>
+                    </div>
+                    <span class="text-sm" id="nombre-usuario">Cargando...</span>
+                    <i class="fa-solid fa-power-off text-xs ml-2 text-red-400"></i>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 relative">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 animate-fade-in gap-4">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-users text-4xl text-teal mr-4"></i>
+                    <div><h2 class="text-2xl font-bold text-gray-800">Personal de Faena</h2><p class="text-gray-500 text-sm">Listado de mano de obra de la empresa</p></div>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <a href="/api/descargar-plantilla/trabajadores" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md font-medium flex items-center shadow-lg transition text-sm">
+                        <i class="fa-solid fa-file-excel mr-2"></i> Descargar Excel
+                    </a>
+                    <button id="btn-masivo" onclick="document.getElementById('input-excel-trabajadores').click()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium flex items-center shadow-lg transition text-sm">
+                        <i class="fa-solid fa-upload mr-2"></i> Carga Masiva
+                    </button>
+                    <input type="file" id="input-excel-trabajadores" accept=".xlsx" class="hidden" onchange="cargarMasivaTrabajadores(event)">
+
+                    <button id="btn-nuevo-trabajador" onclick="abrirModalTrabajador()" class="bg-teal hover:bg-teal-700 text-white px-4 py-2 rounded-md font-medium flex items-center shadow-lg transition text-sm">
+                        <i class="fa-solid fa-plus mr-2"></i> Nuevo Trabajador
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow border border-gray-200 animate-fade-in" style="animation-delay: 0s;">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-[#0b1f3a] text-white">
+                            <tr>
+                                <th class="p-4 font-medium">Trabajador</th>
+                                <th class="p-4 font-medium">Contacto</th>
+                                <th class="p-4 font-medium">Cargo / Área</th>
+                                <th class="p-4 font-medium">Contrato / Jornada</th>
+                                <th class="p-4 font-medium text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-trabajadores" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="loader" class="absolute inset-0 bg-white bg-opacity-70 flex items-center justify-center z-40 hidden"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-teal"></div></div>
+        </main>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- MODAL TRABAJADOR -->
+    <div id="modalTrabajador" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 transition-opacity duration-300 overflow-y-auto">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-2xl p-6 transform transition-transform duration-300 scale-95 opacity-0 my-8" id="modalTrabajadorContenido">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Registrar Persona</h3>
+                <button onclick="cerrarModalTrabajador()" class="text-gray-500 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="formTrabajador" class="space-y-4">
+                <div class="flex flex-col items-center mb-4">
+                    <div class="relative w-24 h-24 rounded-full border-2 border-dashed border-teal flex items-center justify-center overflow-hidden bg-gray-50 cursor-pointer hover:bg-gray-100 transition" onclick="document.getElementById('input-foto').click()">
+                        <img id="preview-foto" src="" class="w-full h-full object-cover hidden">
+                        <div id="icono-foto" class="text-center"><i class="fa-solid fa-camera text-2xl text-teal"></i><p class="text-xs text-gray-500 mt-1">Subir Foto</p></div>
+                    </div>
+                    <input type="file" id="input-foto" name="foto" accept="image/*" class="hidden" onchange="previewImagen(event)">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">RUT</label><input type="text" name="rut" required placeholder="Ej: 12345678-9" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Nombre Completo</label><input type="text" name="nombre" required placeholder="Ej: Juan Pérez" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico</label><input type="email" name="email" placeholder="Ej: juan@empresa.com" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Teléfono</label><input type="text" name="telefono" placeholder="Ej: +56912345678" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
+                        <select name="categoria" required class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none">
+                            <option value="">Seleccione...</option>
+                            <option value="Mano de Obra">Mano de Obra General</option>
+                            <option value="Supervisor">Supervisor</option>
+                            <option value="Capataz">Capataz</option>
+                            <option value="Conductor">Conductor</option>
+                            <option value="Administrativo">Administrativo</option>
+                        </select>
+                    </div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Cargo (Específico)</label><input type="text" name="cargo" required placeholder="Ej: Operador Grúa" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Área</label><input type="text" name="area" required placeholder="Ej: Movimiento de Tierras" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Contrato</label>
+                        <select name="tipo_contrato" id="select-tipo-contrato" required class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none">
+                            <option value="">Seleccione...</option>
+                            <option value="Indefinido">Indefinido</option>
+                            <option value="Plazo Fijo">Plazo Fijo</option>
+                            <option value="Por Obra o Faena">Por Obra o Faena</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jornada</label>
+                        <select name="tipo_jornada" required class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none">
+                            <option value="">Seleccione...</option>
+                            <option value="7x7">7x7</option><option value="5x2">5x2</option>
+                            <option value="4x3">4x3</option><option value="14x14">14x14</option>
+                            <option value="10x10">10x10</option><option value="Full Time">Full Time / Oficina</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Fecha de Ingreso</label><input type="date" name="fecha_ingreso" required class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                    
+                    <div id="div-vencimiento-contrato" class="hidden">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 text-red-600">Fecha de Vencimiento (Contrato)</label>
+                        <input type="date" name="fecha_vencimiento_contrato" id="input-vencimiento-contrato" class="w-full border border-red-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-gray-50 p-3 rounded-lg border border-gray-200">
+                    <div class="col-span-3"><p class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2"><i class="fa-solid fa-helmet-safety mr-1"></i> Registro de EPP</p></div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Talla de Ropa</label><input type="text" name="talla_ropa" placeholder="Ej: L" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Talla de Zapato</label><input type="text" name="talla_zapato" placeholder="Ej: 42" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">F. Nacimiento</label><input type="date" name="fecha_nacimiento" required class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                </div>
+
+                <div class="flex justify-end space-x-3 mt-6 border-t pt-4">
+                    <button type="button" onclick="cerrarModalTrabajador()" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition">Cancelar</button>
+                    <button type="submit" class="bg-teal text-white px-6 py-2 rounded-md font-medium hover:bg-teal-700 shadow transition">Guardar Ficha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ACREDITACIÓN TRABAJADOR -->
+    <div id="modalAcreditacion" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="text-lg font-bold text-gray-800">Acreditación: <span id="acred-nombre" class="text-teal"></span></h3>
+                <button onclick="cerrarModalAcreditacion()" class="text-gray-500 hover:text-red-500"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div id="lista-acreditacion" class="space-y-2">
+                <!-- Se llena con JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VISOR PDF INTEGRADO (PDF.js) -->
+    <div id="modalPdf" class="fixed inset-0 bg-black bg-opacity-80 hidden flex items-center justify-center z-[100] transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-5xl h-[95vh] p-4 flex flex-col transform transition-transform duration-300 scale-95 opacity-0" id="modalPdfContenido">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="text-xl font-bold text-gray-800" id="titulo-pdf">Vista Previa</h3>
+                <div class="space-x-2">
+                    <button onclick="descargarDesdeVisor()" class="bg-teal hover:bg-teal-700 text-white px-3 py-1 rounded text-sm transition" title="Descargar PDF"><i class="fa-solid fa-download mr-1"></i> Descargar</button>
+                    <button onclick="cerrarModalPdf()" class="text-gray-500 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-2xl"></i></button>
+                </div>
+            </div>
+            <div class="flex-1 bg-gray-100 rounded-lg overflow-auto flex justify-center p-4" id="contenedor-pdf">
+                <div id="loader-pdf" class="hidden flex-col items-center justify-center">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-teal mb-2"></div>
+                    <p class="text-gray-500 text-sm">Cargando documento...</p>
+                </div>
+                <canvas id="canvas-pdf" class="max-w-full h-auto shadow-lg"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Librería PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+    </script>
+
+    <script>
+        const API_URL = '/api';
+        const empresaId = localStorage.getItem('empresaId');
+        const empresaNombre = localStorage.getItem('empresaNombre');
+        const nombreRealActivo = localStorage.getItem('nombreRealUsuario') || 'Usuario';
+        const fotoUsuario = localStorage.getItem('fotoUsuario');
+        let pdfDoc = null;
+        let nombreArchivoActual = '';
+
+        // CORRECCIÓN DEL NOMBRE DE USUARIO
+        if(empresaNombre) document.getElementById('nombre-empresa-sidebar').innerText = empresaNombre;
+        document.getElementById('nombre-usuario').innerText = nombreRealActivo;
+        if(fotoUsuario && fotoUsuario !== 'null' && fotoUsuario !== 'undefined' && fotoUsuario !== '') {
+            document.getElementById('foto-usuario').src = `${API_URL}/ver/${fotoUsuario}`;
+            document.getElementById('foto-usuario').classList.remove('hidden');
+            document.getElementById('inicial-usuario').classList.add('hidden');
+        } else {
+            document.getElementById('inicial-usuario').innerText = nombreRealActivo.charAt(0).toUpperCase();
+        }
+
+        document.getElementById('select-tipo-contrato').addEventListener('change', function() {
+            const divVencimiento = document.getElementById('div-vencimiento-contrato');
+            const inputVencimiento = document.getElementById('input-vencimiento-contrato');
+            if (this.value === 'Plazo Fijo' || this.value === 'Por Obra o Faena') {
+                divVencimiento.classList.remove('hidden');
+                inputVencimiento.required = true; 
+            } else {
+                divVencimiento.classList.add('hidden');
+                inputVencimiento.required = false; 
+                inputVencimiento.value = ''; 
+            }
+        });
+
+        function mostrarToast(mensaje, tipo = 'success') {
+            const contenedor = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bgClass = tipo === 'success' ? 'bg-green-500' : 'bg-red-500';
+            let icono = tipo === 'success' ? 'fa-check-circle' : 'fa-circle-xmark';
+            toast.className = `${bgClass} text-white px-6 py-3 rounded-lg shadow-lg flex items-center animate-slide-in transform transition-all duration-300 mb-2`;
+            toast.innerHTML = `<i class="fa-solid ${icono} mr-3 text-lg"></i> <span class="font-medium">${mensaje}</span>`;
+            contenedor.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        function previewImagen(event) {
+            const input = event.target;
+            const preview = document.getElementById('preview-foto');
+            const icono = document.getElementById('icono-foto');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    icono.classList.add('hidden');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function cargarTrabajadores() {
+            const loader = document.getElementById('loader');
+            if(loader) loader.classList.remove('hidden');
+            try {
+                const res = await fetch(`${API_URL}/trabajadores?empresa_id=${empresaId}`);
+                const trabajadores = await res.json();
+                const tabla = document.getElementById('tabla-trabajadores');
+                tabla.innerHTML = '';
+
+                if (trabajadores.length === 0) {
+                    tabla.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-500">No hay personal registrado.</td></tr>`;
+                    return;
+                }
+
+                const rolUsuario = localStorage.getItem('rolUsuario');
+
+                trabajadores.forEach(t => {
+                    const botonEliminar = rolUsuario === 'Admin' ? `<button onclick="eliminarTrabajador(${t.id})" class="text-red-500 hover:text-red-700 transition transform hover:scale-110" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button>` : '';
+                    const botonAcreditacion = `<button onclick="verAcreditacion('${t.rut}', '${t.nombre}')" class="text-blue-500 hover:text-blue-700 transition transform hover:scale-110" title="Ver Acreditación"><i class="fa-solid fa-clipboard-check"></i></button>`;
+                    const avatar = t.foto_url ? `<img src="${API_URL}/ver/${t.foto_url}" class="w-10 h-10 rounded-full object-cover border border-gray-200 mr-3">` : `<div class="w-10 h-10 rounded-full bg-teal text-white flex items-center justify-center font-bold mr-3 uppercase">${t.nombre.charAt(0)}</div>`;
+                    
+                    let colorCat = 'bg-gray-100 text-gray-700';
+                    if(t.categoria === 'Supervisor' || t.categoria === 'Capataz') colorCat = 'bg-purple-100 text-purple-700';
+                    if(t.categoria === 'Conductor') colorCat = 'bg-blue-100 text-blue-700';
+
+                    let infoVencimiento = '';
+                    if (t.fecha_vencimiento_contrato && (t.tipo_contrato === 'Plazo Fijo' || t.tipo_contrato === 'Por Obra o Faena')) {
+                        infoVencimiento = `<div class="text-xs text-red-500 font-bold mt-1">Vence: ${t.fecha_vencimiento_contrato}</div>`;
+                    }
+
+                    tabla.insertAdjacentHTML("beforeend", `
+                        <tr class="hover:bg-gray-50 transition duration-150 animate-fade-in">
+                            <td class="p-4"><div class="flex items-center">${avatar}<div><div class="font-medium text-gray-800">${t.nombre}</div><div class="text-xs text-gray-500">${t.rut} | ${t.telefono || 'Sin fono'}</div></div></div></td>
+                            <td class="p-4 text-gray-600"><div class="text-xs"><i class="fa-solid fa-envelope text-gray-400 mr-1"></i>${t.email || 'Sin correo'}</div></td>
+                            <td class="p-4 text-gray-600">
+                                <div class="font-medium text-sm">${t.cargo}</div>
+                                <span class="${colorCat} px-2 py-0.5 rounded text-[10px] font-bold uppercase mt-1 inline-block">${t.categoria || 'Sin Cat.'}</span>
+                            </td>
+                            <td class="p-4 text-gray-600">
+                                <div class="text-sm font-medium">${t.tipo_contrato}</div>
+                                <div class="text-xs text-teal font-semibold">${t.tipo_jornada}</div>
+                                ${infoVencimiento}
+                            </td>
+                            <td class="p-4 text-center space-x-3">
+                                ${botonAcreditacion}
+                                ${botonEliminar}
+                            </td>
+                        </tr>`);
+                });
+            } catch (error) { mostrarToast("Error al cargar personal", "error"); } 
+            finally { if(loader) loader.classList.add('hidden'); }
+        }
+
+        async function verAcreditacion(rut, nombre) {
+            document.getElementById('acred-nombre').innerText = nombre;
+            const lista = document.getElementById('lista-acreditacion');
+            lista.innerHTML = '<p class="text-center text-gray-500 text-sm">Verificando...</p>';
+            document.getElementById('modalAcreditacion').classList.remove('hidden');
+
+            try {
+                const res = await fetch(`${API_URL}/acreditacion/trabajador/${rut}?empresa_id=${empresaId}`);
+                const data = await res.json();
+                lista.innerHTML = '';
+                let faltantes = 0;
+
+                data.estado.forEach(item => {
+                    if(!item.cargado) faltantes++;
+                    const icono = item.cargado ? '<i class="fa-solid fa-circle-check text-green-500 text-lg"></i>' : '<i class="fa-solid fa-circle-xmark text-red-500 text-lg"></i>';
+                    const color = item.cargado ? 'text-gray-600' : 'text-red-600 font-medium';
+                    const bg = item.cargado ? 'bg-gray-50' : 'bg-red-50';
+                    
+                    lista.insertAdjacentHTML("beforeend", `
+                        <div class="flex items-center justify-between p-3 ${bg} rounded border border-gray-200">
+                            <span class="${color}">${item.documento}</span>
+                            ${icono}
+                        </div>`);
+                });
+
+                if (faltantes === 0) {
+                    lista.insertAdjacentHTML("beforeend", `<div class="mt-4 text-center text-green-600 font-bold text-sm">¡Documentación Completa!</div>`);
+                } else {
+                    lista.insertAdjacentHTML("beforeend", `<div class="mt-4 text-center text-red-600 font-bold text-sm">Faltan ${faltantes} documento(s)</div>`);
+                }
+            } catch (error) {
+                lista.innerHTML = '<p class="text-red-500 text-sm">Error al verificar.</p>';
+            }
+        }
+        function cerrarModalAcreditacion() { document.getElementById('modalAcreditacion').classList.add('hidden'); }
+
+        async function cargarMasivaTrabajadores(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            const formData = new FormData();
+            formData.append('archivo', file);
+            formData.append('empresa_id', empresaId);
+            mostrarToast('Procesando Excel...', 'info');
+            try {
+                const res = await fetch(`${API_URL}/trabajadores/masivo`, { method: 'POST', body: formData });
+                const data = await res.json();
+                if(res.ok) { mostrarToast(data.mensaje, 'success'); cargarTrabajadores(); } 
+                else { mostrarToast(data.error || 'Error al procesar', 'error'); }
+            } catch(e) { mostrarToast('Error de conexión', 'error'); }
+            event.target.value = '';
+        }
+
+        function abrirModalTrabajador() { 
+            const modal = document.getElementById('modalTrabajador');
+            const contenido = document.getElementById('modalTrabajadorContenido');
+            modal.classList.remove('hidden');
+            setTimeout(() => { contenido.classList.remove('scale-95', 'opacity-0'); contenido.classList.add('scale-100', 'opacity-100'); }, 10);
+        }
+        function cerrarModalTrabajador() { 
+            const modal = document.getElementById('modalTrabajador');
+            const contenido = document.getElementById('modalTrabajadorContenido');
+            contenido.classList.remove('scale-100', 'opacity-100'); contenido.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); document.getElementById('formTrabajador').reset(); document.getElementById('preview-foto').classList.add('hidden'); document.getElementById('icono-foto').classList.remove('hidden'); }, 300);
+        }
+
+        document.getElementById('formTrabajador').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            formData.append('empresa_id', empresaId); 
+            try {
+                const res = await fetch(`${API_URL}/trabajadores`, { method: 'POST', body: formData });
+                if (res.ok) {
+                    mostrarToast('Trabajador registrado con éxito', 'success');
+                    cerrarModalTrabajador();
+                    cargarTrabajadores();
+                } else {
+                    const error = await res.json();
+                    mostrarToast(error.error || 'Error al guardar', 'error');
+                }
+            } catch (error) { mostrarToast("Error de conexión", "error"); }
+        });
+
+        async function eliminarTrabajador(id) {
+            if(confirm('¿Estás seguro de eliminar este registro?')) {
+                try {
+                    await fetch(`${API_URL}/trabajadores/${id}`, { method: 'DELETE' });
+                    mostrarToast('Trabajador eliminado', 'success');
+                    cargarTrabajadores();
+                } catch (error) { mostrarToast("Error al eliminar", "error"); }
+            }
+        }
+
+        // VISOR PDF NATIVO
+        async function abrirModalPdf(nombreArchivo) {
+            const modal = document.getElementById('modalPdf');
+            const contenido = document.getElementById('modalPdfContenido');
+            const canvas = document.getElementById('canvas-pdf');
+            const loader = document.getElementById('loader-pdf');
+            const titulo = document.getElementById('titulo-pdf');
+            
+            nombreArchivoActual = nombreArchivo;
+            titulo.innerText = nombreArchivo;
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => { contenido.classList.remove('scale-95', 'opacity-0'); contenido.classList.add('scale-100', 'opacity-100'); }, 10);
+            canvas.classList.add('hidden');
+            loader.classList.remove('hidden');
+            loader.classList.add('flex');
+
+            try {
+                const loadingTask = pdfjsLib.getDocument({url:`${API_URL}/ver/${nombreArchivo}`, httpHeaders:authHeaders()});
+                pdfDoc = await loadingTask.promise;
+                const page = await pdfDoc.getPage(1);
+                const viewport = page.getViewport({ scale: 1.5 });
+                
+                const context = canvas.getContext('2d');
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+
+                await page.render({ canvasContext: context, viewport: viewport }).promise;
+                
+                loader.classList.add('hidden');
+                loader.classList.remove('flex');
+                canvas.classList.remove('hidden');
+            } catch (error) {
+                console.error("Error al cargar PDF:", error);
+                loader.innerHTML = '<p class="text-red-500 text-center">No se pudo previsualizar. Por favor, descárgalo.</p>';
+            }
+        }
+
+        function cerrarModalPdf() {
+            const modal = document.getElementById('modalPdf');
+            const contenido = document.getElementById('modalPdfContenido');
+            contenido.classList.remove('scale-100', 'opacity-100'); 
+            contenido.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); pdfDoc = null; }, 300);
+        }
+
+        function descargarDesdeVisor() {
+            downloadPrivate(`${API_URL}/descargar/${nombreArchivoActual}`);
+        }
+
+        function cerrarSesion() { sessionStorage.removeItem('minerhToken'); localStorage.clear(); window.location.href = 'login.html'; }
+        document.addEventListener('DOMContentLoaded', cargarTrabajadores);
+    </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+Abre VS Code y tu carpeta MineRH360.
+
+Terminal 1 (Backend):
+
+Abre una terminal (Ctrl + ñ).
+
+Entra a la carpeta: cd backend
+
+Enciende Flask: python app.py
+
+Deja esta terminal abierta.
+
+Terminal 2 (Frontend):
+
+Abre otra terminal (con el +).
+
+Entra a la carpeta: cd frontend
+
+Enciende el servidor web: python -m http.server 8000
+
+Deja esta terminal abierta.
+
+Abre tu navegador y entra a:
+👉 http://localhost:8000/login.html

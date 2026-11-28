@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineRH 360 - Documentos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script>
+        if (!localStorage.getItem('usuarioLogueado')) { window.location.href = 'login.html'; }
+        if (localStorage.getItem('modoOscuro') === 'true') document.body.classList.add('dark-mode');
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-sidebar { background-color: #0b1f3a; }
+        .bg-topbar { background-color: #0d2a4d; }
+        .text-teal { color: #00a896; }
+        .bg-teal { background-color: #00a896; }
+    </style>
+<script src="js/session.js"></script>
+</head>
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-sidebar text-white flex flex-col hidden md:flex">
+        <div class="h-16 flex items-center px-6 border-b border-gray-700">
+            <i class="fa-solid fa-snowflake text-2xl mr-3 text-teal" id="sidebar-icon"></i>
+            <span class="font-bold text-lg tracking-wide" id="nombre-empresa-sidebar">Cargando...</span>
+        </div>
+        <nav class="flex-1 py-4">
+            <a href="inicio.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-house w-6"></i> Inicio</a>
+            <a href="trabajadores.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-users w-6"></i> Personal de Faena</a>
+            <a href="usuarios.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-user-tie w-6"></i> Usuarios del Sistema</a>
+            <a href="index.html" class="flex items-center px-6 py-3 bg-teal text-white font-medium shadow-inner"><i class="fa-regular fa-folder-open w-6"></i> Documentos</a>
+            <a href="vehiculos.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-truck w-6"></i> Vehículos</a>
+            <a href="alertas.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-regular fa-bell w-6"></i> Alertas</a>
+            <a href="reportes.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-chart-simple w-6"></i> Reportes</a>
+            <a href="configuracion.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-gear w-6"></i> Configuración</a>
+        <a href="enterprise.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white">Centro operacional</a></nav>
+        <div class="p-4 border-t border-gray-700">
+            <div class="flex items-center text-teal">
+                <i class="fa-solid fa-mountain text-2xl mr-2"></i>
+                <div><div class="font-bold text-white">MineRH 360</div><div class="text-xs text-gray-400">v1.0</div></div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-topbar text-white flex items-center justify-between px-6 shadow-md z-10">
+            <div class="flex items-center">
+                <i class="fa-solid fa-mountain text-3xl text-teal mr-3"></i>
+                <h1 class="text-2xl font-bold mr-4">MineRH 360</h1>
+                <span class="text-gray-300 text-sm hidden lg:block">Gestión Documental</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <!-- INDICADOR EN LÍNEA Y MENÚ DESPLEGABLE -->
+                <div class="relative">
+                    <div onclick="toggleUserMenu()" class="user-profile-btn flex items-center border border-gray-600 rounded-full pl-1 pr-3 py-1 cursor-pointer hover:bg-gray-800 transition">
+                        <div class="bg-teal h-8 w-8 rounded-full flex items-center justify-center font-bold mr-2 uppercase overflow-hidden border border-gray-500">
+                            <img id="foto-usuario" src="" class="w-full h-full object-cover hidden">
+                            <span id="inicial-usuario">U</span>
+                        </div>
+                        <span class="text-sm" id="nombre-usuario">Cargando...</span>
+                        <i class="fa-solid fa-chevron-down text-xs ml-2"></i>
+                    </div>
+                    
+                    <!-- Menú Desplegable -->
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 z-50 overflow-hidden animate-fade-in">
+                        <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
+                            <p class="text-xs text-gray-500">Sesión iniciada como</p>
+                            <p class="text-sm font-bold text-gray-800 truncate" id="menu-nombre">Usuario</p>
+                        </div>
+                        <a href="configuracion.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"><i class="fa-solid fa-gear mr-2 w-4"></i> Configuración</a>
+                        <a href="#" onclick="cerrarSesion()" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 font-medium"><i class="fa-solid fa-power-off mr-2 w-4"></i> Cerrar Sesión</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 relative">
+            <div class="flex justify-between items-center mb-6 animate-fade-in">
+                <div class="flex items-center">
+                    <i class="fa-regular fa-folder-open text-4xl text-teal mr-4"></i>
+                    <div><h2 class="text-2xl font-bold text-gray-800">Documentos</h2><p class="text-gray-500 text-sm">Repositorio de acreditación y contratos</p></div>
+                </div>
+                <button id="btn-cargar-doc" onclick="abrirModal()" class="bg-teal hover:bg-teal-700 text-white px-4 py-2 rounded-md font-medium flex items-center shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-plus mr-2"></i> Cargar documento
+                </button>
+            </div>
+
+            <!-- TARJETAS CON CONTADORES ANIMADOS -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6 animate-fade-in" style="animation-delay: 0s;">
+                <div class="card-hover glass rounded-lg p-4 flex items-center border border-gray-200">
+                    <i class="fa-regular fa-file-lines text-blue-500 text-3xl mr-4"></i>
+                    <div><p class="text-sm text-gray-600 font-medium">Total</p><p class="text-2xl font-bold text-gray-800" id="stat-total">0</p></div>
+                </div>
+                <div class="card-hover glass rounded-lg p-4 flex items-center border border-gray-200">
+                    <i class="fa-regular fa-circle-check text-green-500 text-3xl mr-4"></i>
+                    <div><p class="text-sm text-gray-600 font-medium">Vigentes</p><p class="text-2xl font-bold text-gray-800" id="stat-vigentes">0</p></div>
+                </div>
+                <div class="card-hover glass rounded-lg p-4 flex items-center border border-gray-200">
+                    <i class="fa-solid fa-triangle-exclamation text-yellow-500 text-3xl mr-4"></i>
+                    <div><p class="text-sm text-gray-600 font-medium">Por vencer</p><p class="text-2xl font-bold text-gray-800" id="stat-por-vencer">0</p></div>
+                </div>
+                <div class="card-hover glass rounded-lg p-4 flex items-center border border-gray-200">
+                    <i class="fa-regular fa-circle-xmark text-red-500 text-3xl mr-4 animate-pulse-red"></i>
+                    <div><p class="text-sm text-gray-600 font-medium">Vencidos</p><p class="text-2xl font-bold text-gray-800" id="stat-vencidos">0</p></div>
+                </div>
+                <div class="card-hover glass rounded-lg p-4 flex items-center border border-gray-200">
+                    <i class="fa-regular fa-clock text-gray-500 text-3xl mr-4"></i>
+                    <div><p class="text-sm text-gray-600 font-medium">Pendientes</p><p class="text-2xl font-bold text-gray-800" id="stat-pendientes">0</p></div>
+                </div>
+            </div>
+
+            <div class="flex gap-6 animate-fade-in" style="animation-delay: 0s;">
+                <div class="w-64 flex-shrink-0 glass rounded-lg p-4 h-fit border border-gray-200">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-gray-800 flex items-center"><i class="fa-solid fa-folder text-teal mr-2"></i> Carpetas</h3>
+                    </div>
+                    <ul class="space-y-1 text-sm" id="lista-carpetas">
+                        <li onclick="filtrarPorCarpeta('')" class="carpeta-activa bg-blue-50 text-blue-800 font-medium px-3 py-2 rounded flex justify-between cursor-pointer transition duration-200"><span><i class="fa-regular fa-folder-open mr-2"></i>Todos</span></li>
+                        <li onclick="filtrarPorCarpeta('Contrato')" class="text-gray-600 px-3 py-2 hover:bg-gray-50 rounded cursor-pointer flex justify-between transition duration-200"><span><i class="fa-regular fa-folder mr-2"></i>Contratos</span></li>
+                        <li onclick="filtrarPorCarpeta('Anexo')" class="text-gray-600 px-3 py-2 hover:bg-gray-50 rounded cursor-pointer flex justify-between transition duration-200"><span><i class="fa-regular fa-folder mr-2"></i>Anexos</span></li>
+                        <li onclick="filtrarPorCarpeta('Examen Ocupacional')" class="text-gray-600 px-3 py-2 hover:bg-gray-50 rounded cursor-pointer flex justify-between transition duration-200"><span><i class="fa-regular fa-folder mr-2"></i>Exámenes</span></li>
+                        <li onclick="filtrarPorCarpeta('Inducción')" class="text-gray-600 px-3 py-2 hover:bg-gray-50 rounded cursor-pointer flex justify-between transition duration-200"><span><i class="fa-regular fa-folder mr-2"></i>Inducciones</span></li>
+                        <li onclick="filtrarPorCarpeta('Certificación')" class="text-gray-600 px-3 py-2 hover:bg-gray-50 rounded cursor-pointer flex justify-between transition duration-200"><span><i class="fa-regular fa-folder mr-2"></i>Certificaciones</span></li>
+                        <li onclick="filtrarPorCarpeta('Licencia de Conducir')" class="text-gray-600 px-3 py-2 hover:bg-gray-50 rounded cursor-pointer flex justify-between transition duration-200"><span><i class="fa-regular fa-folder mr-2"></i>Licencias</span></li>
+                    </ul>
+                </div>
+
+                <div class="flex-1 glass rounded-lg border border-gray-200 flex flex-col">
+                    <div class="p-4 border-b border-gray-200 flex flex-wrap gap-4">
+                        <div class="flex-1 min-w-[200px] relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400"></i>
+                            <input type="text" id="buscador" placeholder="Buscar documento..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal text-sm transition">
+                        </div>
+                        <select id="filtro-tipo" class="border border-gray-300 rounded-md py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-teal text-gray-600 transition">
+                            <option value="">Tipo</option>
+                            <option value="Contrato">Contrato</option>
+                            <option value="Anexo">Anexo de Contrato</option>
+                            <option value="Examen Ocupacional">Examen Ocupacional</option>
+                            <option value="Inducción">Inducción</option>
+                            <option value="Licencia de Conducir">Licencia de Conducir</option>
+                            <option value="Liderazgo HSEC">Liderazgo HSEC</option>
+                            <option value="Certificación">Certificación</option>
+                            <option value="Entrega de EPP">Entrega de EPP</option>
+                            <option value="Entrega de IRL">Entrega de IRL</option>
+                            <option value="Documento Identificador">Documento Identificador</option>
+                            <option value="Acreditación de Faena">Acreditación de Faena</option>
+                        </select>
+                        <select id="filtro-estado" class="border border-gray-300 rounded-md py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-teal text-gray-600 transition">
+                            <option value="">Estado</option>
+                            <option value="Vigente">Vigente</option>
+                            <option value="Por vencer">Por vencer</option>
+                            <option value="Vencido">Vencido</option>
+                            <option value="Pendiente">Pendiente</option>
+                        </select>
+                    </div>
+
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-[#0b1f3a] text-white">
+                                <tr>
+                                    <th class="p-3">#</th>
+                                    <th class="p-3 font-medium">Documento</th>
+                                    <th class="p-3 font-medium">Trabajador</th>
+                                    <th class="p-3 font-medium">Tipo</th>
+                                    <th class="p-3 font-medium">Vencimiento</th>
+                                    <th class="p-3 font-medium">Estado</th>
+                                    <th class="p-3 font-medium text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-documentos" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="p-4 border-t border-gray-200 flex justify-between items-center text-sm text-gray-600 pagination-container">
+                        <span>Mostrando <span id="count-docs">0</span> documentos</span>
+                        <div class="flex space-x-1" id="contenedor-paginacion"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="loader" class="absolute inset-0 bg-white bg-opacity-70 flex items-center justify-center z-40 hidden"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-teal"></div></div>
+        </main>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- MODAL SUBIR DOCUMENTO -->
+    <div id="modalSubir" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-lg p-6 transform transition-transform duration-300 scale-95 opacity-0" id="modalContenido">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Cargar Documento(s)</h3>
+                <button onclick="cerrarModal()" class="text-gray-500 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="formSubir" class="space-y-4">
+                <div>
+                    <input type="file" name="archivo" accept=".pdf, .doc, .docx, .xls, .xlsx" multiple required class="w-full border border-gray-300 rounded-md p-2 text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Buscar Trabajador</label>
+                    <input type="text" id="buscar-trabajador-modal" placeholder="Escriba RUT o Nombre para filtrar..." class="w-full border border-gray-300 rounded-md p-2 text-sm mb-2 focus:ring-2 focus:ring-teal focus:outline-none">
+                    <select name="trabajador" id="select-trabajador" required class="w-full border border-gray-300 rounded-md p-2 text-sm">
+                        <option value="">Cargando trabajadores...</option>
+                    </select>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Documento</label>
+                        <select name="tipo" class="w-full border border-gray-300 rounded-md p-2 text-sm">
+                            <option value="Contrato">Contrato</option>
+                            <option value="Anexo">Anexo de Contrato</option>
+                            <option value="Examen Ocupacional">Examen Ocupacional</option>
+                            <option value="Inducción">Inducción</option>
+                            <option value="Licencia de Conducir">Licencia de Conducir</option>
+                            <option value="Liderazgo HSEC">Liderazgo HSEC</option>
+                            <option value="Certificación">Certificación</option>
+                            <option value="Entrega de EPP">Entrega de EPP</option>
+                            <option value="Entrega de IRL">Entrega de IRL</option>
+                            <option value="Documento Identificador">Documento Identificador</option>
+                            <option value="Acreditación de Faena">Acreditación de Faena</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+                        <select name="estado" class="w-full border border-gray-300 rounded-md p-2 text-sm">
+                            <option>Vigente</option>
+                            <option>Por vencer</option>
+                            <option>Vencido</option>
+                            <option>Pendiente</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">F. Emisión</label><input type="date" name="fecha_emision" required class="w-full border border-gray-300 rounded-md p-2 text-sm"></div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">F. Vencimiento</label><input type="date" name="fecha_vencimiento" required class="w-full border border-gray-300 rounded-md p-2 text-sm"></div>
+                </div>
+                
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Responsable</label><input type="text" name="responsable" required placeholder="Ej: RR.HH." class="w-full border border-gray-300 rounded-md p-2 text-sm"></div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="cerrarModal()" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition">Cancelar</button>
+                    <button type="submit" class="bg-teal hover:bg-teal-700 text-white px-4 py-2 rounded-md font-medium shadow transition">Subir Archivos</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL VISOR PDF -->
+    <div id="modalPdf" class="fixed inset-0 bg-black bg-opacity-80 hidden flex items-center justify-center z-[100] transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-5xl h-[95vh] p-4 flex flex-col transform transition-transform duration-300 scale-95 opacity-0" id="modalPdfContenido">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="text-xl font-bold text-gray-800" id="titulo-pdf">Vista Previa</h3>
+                <div class="space-x-2">
+                    <button onclick="descargarDesdeVisor()" class="bg-teal hover:bg-teal-700 text-white px-3 py-1 rounded text-sm transition"><i class="fa-solid fa-download mr-1"></i> Descargar</button>
+                    <button onclick="cerrarModalPdf()" class="text-gray-500 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-2xl"></i></button>
+                </div>
+            </div>
+            <div class="flex-1 bg-gray-100 rounded-lg overflow-auto flex justify-center p-4" id="contenedor-pdf">
+                <div id="loader-pdf" class="hidden flex-col items-center justify-center">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-teal mb-2"></div>
+                    <p class="text-gray-500 text-sm">Cargando documento...</p>
+                </div>
+                <canvas id="canvas-pdf" class="max-w-full h-auto shadow-lg"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+    </script>
+    <script src="js/app.js"></script>
+</body>
+</html>

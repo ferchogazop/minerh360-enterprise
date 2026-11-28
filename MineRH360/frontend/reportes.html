@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineRH 360 - Reportes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script>
+        if (!localStorage.getItem('usuarioLogueado')) window.location.href = 'login.html';
+        document.addEventListener('DOMContentLoaded', () => {
+            if(localStorage.getItem('rolUsuario') !== 'Admin') {
+                const menuReportes = document.querySelector('a[href="reportes.html"]');
+                if(menuReportes) menuReportes.style.display = 'none';
+            }
+            if (localStorage.getItem('modoOscuro') === 'true') document.body.classList.add('dark-mode');
+        });
+        function toggleModoOscuro() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('modoOscuro', document.body.classList.contains('dark-mode'));
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-sidebar { background-color: #0b1f3a; }
+        .bg-topbar { background-color: #0d2a4d; }
+        .text-teal { color: #00a896; }
+        .bg-teal { background-color: #00a896; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    </style>
+<script src="js/session.js"></script>
+</head>
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+    <aside class="w-64 bg-sidebar text-white flex flex-col hidden md:flex">
+        <div class="h-16 flex items-center px-6 border-b border-gray-700">
+            <i class="fa-solid fa-snowflake text-2xl mr-3 text-teal"></i>
+            <span class="font-bold text-lg tracking-wide" id="nombre-empresa-sidebar">Cargando...</span>
+        </div>
+        <nav class="flex-1 py-4">
+            <a href="inicio.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-house w-6"></i> Inicio</a>
+            <a href="trabajadores.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-users w-6"></i> Trabajadores</a>
+            <a href="index.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-regular fa-folder-open w-6"></i> Documentos</a>
+            <a href="alertas.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-regular fa-bell w-6"></i> Alertas y vencimientos</a>
+            <a href="reportes.html" class="flex items-center px-6 py-3 bg-teal text-white font-medium shadow-inner"><i class="fa-solid fa-chart-simple w-6"></i> Reportes</a>
+            <a href="configuracion.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-gear w-6"></i> Configuración</a>
+        <a href="enterprise.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white">Centro operacional</a></nav>
+        <div class="p-4 border-t border-gray-700">
+            <div class="flex items-center text-teal"><i class="fa-solid fa-mountain text-2xl mr-2"></i><div><div class="font-bold text-white">MineRH 360</div><div class="text-xs text-gray-400">v1.0</div></div></div>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-topbar text-white flex items-center justify-between px-6 shadow-md z-10">
+            <div class="flex items-center">
+                <i class="fa-solid fa-mountain text-3xl text-teal mr-3"></i>
+                <h1 class="text-2xl font-bold mr-4">MineRH 360</h1>
+                <span class="text-gray-300 text-sm hidden lg:block">Generación de Reportes</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div onclick="cerrarSesion()" class="flex items-center border border-gray-600 rounded-full pl-1 pr-3 py-1 cursor-pointer hover:bg-gray-800 transition">
+                    <div id="contenedor-foto" class="bg-teal h-8 w-8 rounded-full flex items-center justify-center font-bold mr-2 uppercase overflow-hidden border border-gray-500">
+                        <img id="foto-usuario" src="" class="w-full h-full object-cover hidden">
+                        <span id="inicial-usuario">U</span>
+                    </div>
+                    <span class="text-sm" id="nombre-usuario">Cargando...</span>
+                    <i class="fa-solid fa-power-off text-xs ml-2 text-red-400"></i>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6">
+            <div class="flex justify-between items-center mb-6 animate-fade-in">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-chart-simple text-4xl text-teal mr-4"></i>
+                    <div><h2 class="text-2xl font-bold text-gray-800">Reportes del Sistema</h2><p class="text-gray-500 text-sm">Visualiza y exporta la información de la empresa.</p></div>
+                </div>
+                <button onclick="exportarExcel()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md font-medium flex items-center shadow">
+                    <i class="fa-solid fa-file-excel mr-2"></i> Exportar a Excel
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 animate-fade-in" style="animation-delay: 0s;">
+                <div class="bg-white p-6 rounded-lg shadow border border-gray-200 text-center card-hover">
+                    <div class="text-4xl text-blue-500 mb-2"><i class="fa-solid fa-users"></i></div>
+                    <h3 class="text-3xl font-bold text-gray-800" id="rep-trabajadores">0</h3>
+                    <p class="text-gray-500 text-sm">Trabajadores Registrados</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border border-gray-200 text-center card-hover">
+                    <div class="text-4xl text-teal mb-2"><i class="fa-regular fa-folder-open"></i></div>
+                    <h3 class="text-3xl font-bold text-gray-800" id="rep-documentos">0</h3>
+                    <p class="text-gray-500 text-sm">Documentos Totales</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border border-gray-200 text-center card-hover">
+                    <div class="text-4xl text-red-500 mb-2"><i class="fa-solid fa-triangle-exclamation animate-pulse-red"></i></div>
+                    <h3 class="text-3xl font-bold text-gray-800" id="rep-alertas">0</h3>
+                    <p class="text-gray-500 text-sm">Documentos Críticos</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow border border-gray-200 animate-fade-in" style="animation-delay: 0s;">
+                <div class="p-4 border-b border-gray-200"><h3 class="font-bold text-gray-800">Resumen de Documentos por Trabajador</h3></div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-50 text-gray-600">
+                            <tr><th class="p-4 font-medium">Trabajador</th><th class="p-4 font-medium text-center">Total Docs</th><th class="p-4 font-medium text-center">Vigentes</th><th class="p-4 font-medium text-center">Por Vencer</th><th class="p-4 font-medium text-center">Vencidos</th></tr>
+                        </thead>
+                        <tbody id="tabla-reportes" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        const API_URL = '/api';
+        const empresaId = localStorage.getItem('empresaId');
+        const empresaNombre = localStorage.getItem('empresaNombre');
+        const fotoUsuario = localStorage.getItem('fotoUsuario');
+        let datosParaExcel = [];
+
+        if(empresaNombre) document.getElementById('nombre-empresa-sidebar').innerText = empresaNombre;
+        
+        const usuarioActivo = localStorage.getItem('usuarioLogueado');
+        const nombreRealActivo = localStorage.getItem('nombreRealUsuario') || usuarioActivo;
+        if(usuarioActivo) {
+            document.getElementById('nombre-usuario').innerText = nombreRealActivo;
+            if(fotoUsuario && fotoUsuario !== 'null' && fotoUsuario !== '') {
+                const img = document.getElementById('foto-usuario');
+                const inicial = document.getElementById('inicial-usuario');
+                img.src = `${API_URL}/ver/${fotoUsuario}`;
+                img.classList.remove('hidden');
+                inicial.classList.add('hidden');
+            } else {
+                document.getElementById('inicial-usuario').innerText = nombreRealActivo.charAt(0).toUpperCase();
+            }
+        }
+
+        async function cargarReportes() {
+            try {
+                const resTrabajadores = await fetch(`${API_URL}/trabajadores?empresa_id=${empresaId}`);
+                const trabajadores = await resTrabajadores.json();
+
+                const resDocs = await fetch(`${API_URL}/documentos?rol=Admin&empresa_id=${empresaId}`);
+                const documentos = await resDocs.json();
+
+                const resAlertas = await fetch(`${API_URL}/alertas?rol=Admin&empresa_id=${empresaId}`);
+                const alertas = await resAlertas.json();
+
+                document.getElementById('rep-trabajadores').innerText = trabajadores.length;
+                document.getElementById('rep-documentos').innerText = documentos.length;
+                document.getElementById('rep-alertas').innerText = alertas.length;
+
+                const resumen = {};
+                documentos.forEach(doc => {
+                    const nombreTrabajador = doc.trabajador;
+                    if (!resumen[nombreTrabajador]) resumen[nombreTrabajador] = { total: 0, vigentes: 0, por_vencer: 0, vencidos: 0 };
+                    resumen[nombreTrabajador].total++;
+                    if (doc.estado === 'Vigente') resumen[nombreTrabajador].vigentes++;
+                    if (doc.estado === 'Por vencer') resumen[nombreTrabajador].por_vencer++;
+                    if (doc.estado === 'Vencido') resumen[nombreTrabajador].vencidos++;
+                });
+
+                const tabla = document.getElementById('tabla-reportes');
+                tabla.innerHTML = '';
+                datosParaExcel = [];
+
+                const datosArray = Object.keys(resumen).map(trabajador => {
+                    const d = resumen[trabajador];
+                    return { 'Trabajador': trabajador, 'Total Documentos': d.total, 'Vigentes': d.vigentes, 'Por Vencer': d.por_vencer, 'Vencidos': d.vencidos };
+                });
+                datosParaExcel = datosArray;
+
+                datosArray.forEach(item => {
+                    tabla.insertAdjacentHTML("beforeend", `
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-medium text-gray-800">${item['Trabajador']}</td>
+                            <td class="p-4 text-center font-bold">${item['Total Documentos']}</td>
+                            <td class="p-4 text-center text-green-600 font-medium">${item['Vigentes']}</td>
+                            <td class="p-4 text-center text-yellow-600 font-medium">${item['Por Vencer']}</td>
+                            <td class="p-4 text-center text-red-600 font-medium">${item['Vencidos']}</td>
+                        </tr>`);
+                });
+
+                if (datosArray.length === 0) {
+                    tabla.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-500">No hay documentos registrados en esta empresa.</td></tr>`;
+                }
+            } catch (error) { console.error("Error al cargar reportes:", error); }
+        }
+
+        function exportarExcel() {
+            if (datosParaExcel.length === 0) { alert("No hay datos para exportar."); return; }
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(datosParaExcel);
+            ws['!cols'] = [{ wch: 30 }, { wch: 15 }, { wch: 10 }, { wch: 15 }, { wch: 10 }];
+            XLSX.utils.book_append_sheet(wb, ws, "Reporte Documentos");
+            XLSX.writeFile(wb, `Reporte_${empresaNombre}_${new Date().toLocaleDateString()}.xlsx`);
+        }
+
+        function cerrarSesion() { sessionStorage.removeItem('minerhToken'); localStorage.clear(); window.location.href = 'login.html'; }
+        document.addEventListener('DOMContentLoaded', cargarReportes);
+    </script>
+</body>
+</html>

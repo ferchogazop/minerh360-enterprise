@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineRH 360 - Alertas Globales</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script>
+        if (!localStorage.getItem('usuarioLogueado')) window.location.href = 'login.html';
+        if (localStorage.getItem('modoOscuro') === 'true') document.body.classList.add('dark-mode');
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-sidebar { background-color: #0b1f3a; }
+        .bg-topbar { background-color: #0d2a4d; }
+        .text-teal { color: #00a896; }
+        .bg-teal { background-color: #00a896; }
+    </style>
+<script src="js/session.js"></script>
+</head>
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+    <aside class="w-64 bg-sidebar text-white flex flex-col hidden md:flex">
+        <div class="h-16 flex items-center px-6 border-b border-gray-700">
+            <i class="fa-solid fa-snowflake text-2xl mr-3 text-teal"></i>
+            <span class="font-bold text-lg tracking-wide" id="nombre-empresa-sidebar">Cargando...</span>
+        </div>
+        <nav class="flex-1 py-4">
+            <a href="inicio.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-house w-6"></i> Inicio</a>
+            <a href="trabajadores.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-users w-6"></i> Personal de Faena</a>
+            <a href="index.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-regular fa-folder-open w-6"></i> Documentos</a>
+            <a href="vehiculos.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-truck w-6"></i> Vehículos</a>
+            <a href="alertas.html" class="flex items-center px-6 py-3 bg-teal text-white font-medium shadow-inner"><i class="fa-regular fa-bell w-6"></i> Alertas</a>
+        <a href="enterprise.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white">Centro operacional</a></nav>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-topbar text-white flex items-center justify-between px-6 shadow-md z-10">
+            <div class="flex items-center">
+                <i class="fa-solid fa-mountain text-3xl text-teal mr-3"></i>
+                <h1 class="text-2xl font-bold mr-4">MineRH 360</h1>
+                <span class="text-gray-300 text-sm hidden lg:block">Centro de Alertas</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div onclick="cerrarSesion()" class="flex items-center border border-gray-600 rounded-full pl-1 pr-3 py-1 cursor-pointer hover:bg-gray-800 transition">
+                    <div id="contenedor-foto" class="bg-teal h-8 w-8 rounded-full flex items-center justify-center font-bold mr-2 uppercase overflow-hidden border border-gray-500">
+                        <img id="foto-usuario" src="" class="w-full h-full object-cover hidden">
+                        <span id="inicial-usuario">U</span>
+                    </div>
+                    <span class="text-sm" id="nombre-usuario">Cargando...</span>
+                    <i class="fa-solid fa-power-off text-xs ml-2 text-red-400"></i>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Alertas Globales</h2>
+                <p class="text-gray-500 text-sm">Todos los vencimientos y faltantes de documentos.</p>
+            </div>
+
+            <div class="glass rounded-lg border border-gray-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-[#0b1f3a] text-white">
+                            <tr>
+                                <th class="p-4">Origen</th>
+                                <th class="p-4">Afectado</th>
+                                <th class="p-4">Detalle</th>
+                                <th class="p-4">Documento(s)</th>
+                                <th class="p-4">Vencimiento</th>
+                                <th class="p-4">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-alertas-globales" class="divide-y divide-gray-100">
+                            <tr><td colspan="6" class="p-4 text-center text-gray-500">Cargando alertas...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        const empresaId = localStorage.getItem('empresaId');
+        const empresaNombre = localStorage.getItem('empresaNombre');
+        const nombreRealActivo = localStorage.getItem('nombreRealUsuario') || 'Usuario';
+        const fotoUsuario = localStorage.getItem('fotoUsuario');
+
+        if(empresaNombre) document.getElementById('nombre-empresa-sidebar').innerText = empresaNombre;
+        document.getElementById('nombre-usuario').innerText = nombreRealActivo;
+        if(fotoUsuario && fotoUsuario !== 'null' && fotoUsuario !== 'undefined' && fotoUsuario !== '') {
+            document.getElementById('foto-usuario').src = `${API_URL}/ver/${fotoUsuario}`;
+            document.getElementById('foto-usuario').classList.remove('hidden');
+            document.getElementById('inicial-usuario').classList.add('hidden');
+        } else {
+            document.getElementById('inicial-usuario').innerText = nombreRealActivo.charAt(0).toUpperCase();
+        }
+
+        async function cargarAlertasGlobales() {
+            try {
+                const res = await fetch(`${API_URL}/alertas-globales?empresa_id=${empresaId}`);
+                const alertas = await res.json();
+                const tabla = document.getElementById('tabla-alertas-globales');
+                tabla.innerHTML = '';
+
+                if (alertas.length === 0) {
+                    tabla.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-green-600"><i class="fa-solid fa-check-circle mr-2"></i>No hay alertas. Todo en orden.</td></tr>';
+                    return;
+                }
+
+                alertas.forEach(a => {
+                    let origenBadge = '';
+                    if(a.origen === 'personal') origenBadge = '<span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-bold"><i class="fa-solid fa-user mr-1"></i>Personal</span>';
+                    else if(a.origen === 'vehiculo') origenBadge = '<span class="bg-orange-100 text-orange-700 px-2 py-1 rounded text-xs font-bold"><i class="fa-solid fa-truck mr-1"></i>Vehículo</span>';
+                    else if(a.origen === 'personal_faltante') origenBadge = '<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold"><i class="fa-solid fa-user-xmark mr-1"></i>Falta Personal</span>';
+                    else origenBadge = '<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold"><i class="fa-solid fa-truck-field mr-1"></i>Falta Vehículo</span>';
+
+                    let estadoBadge = '';
+                    if(a.estado === 'Vencido') estadoBadge = '<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold">Vencido</span>';
+                    else if(a.estado === 'Por vencer') estadoBadge = '<span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-xs font-bold">Por vencer</span>';
+                    else if(a.estado === 'Faltante') estadoBadge = '<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold">Faltante</span>';
+
+                    tabla.insertAdjacentHTML("beforeend", `
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-4">${origenBadge}</td>
+                            <td class="p-4"><div class="font-medium text-gray-800">${a.titulo}</div></td>
+                            <td class="p-4 text-gray-600">${a.detalle}</td>
+                            <td class="p-4 text-gray-600">${a.tipo}</td>
+                            <td class="p-4 text-gray-600">${a.fecha_vencimiento}</td>
+                            <td class="p-4">${estadoBadge}</td>
+                        </tr>`);
+                });
+            } catch (error) { console.error(error); }
+        }
+
+        function cerrarSesion() { sessionStorage.removeItem('minerhToken'); localStorage.clear(); window.location.href = 'login.html'; }
+        document.addEventListener('DOMContentLoaded', cargarAlertasGlobales);
+    </script>
+</body>
+</html>

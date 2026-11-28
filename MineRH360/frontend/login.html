@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineRH 360 - Acceso</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0b1f3a; overflow: hidden; }
+        .bg-shapes { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; z-index: -1; }
+        .shape { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4; animation: float 10s infinite ease-in-out alternate; }
+        .shape-1 { width: 400px; height: 400px; background: #00a896; top: -100px; left: -100px; animation-delay: 0s; }
+        .shape-2 { width: 300px; height: 300px; background: #0d2a4d; bottom: -50px; right: -50px; animation-delay: -5s; }
+        .shape-3 { width: 250px; height: 250px; background: #007bff; top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: -2s; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(30px, 50px) scale(1.1); } }
+        .glass-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        .btn-primary { background: linear-gradient(135deg, #00c9a7 0%, #00a896 100%); box-shadow: 0 10px 20px -5px rgba(0, 168, 150, 0.5); transition: all 0.3s ease; }
+        .btn-primary:hover { background: linear-gradient(135deg, #00e0bb 0%, #00c9a7 100%); box-shadow: 0 15px 30px -5px rgba(0, 168, 150, 0.7); transform: translateY(-3px); }
+        .btn-primary:active { transform: translateY(1px); box-shadow: 0 5px 10px -5px rgba(0, 168, 150, 0.5); }
+        .fade-in-up { animation: fadeInUp 0.6s ease-out forwards; opacity: 0; transform: translateY(20px); }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+        .fade-out { animation: fadeOut 0.5s ease-in forwards; }
+        @keyframes fadeOut { to { opacity: 0; transform: scale(1.05); } }
+        .input-group input:focus + .input-icon { color: #00a896; transform: scale(1.1); }
+    </style>
+<script src="js/session.js"></script>
+</head>
+<body class="flex items-center justify-center h-screen relative">
+    <div class="bg-shapes"><div class="shape shape-1"></div><div class="shape shape-2"></div><div class="shape shape-3"></div></div>
+
+    <div id="loginCard" class="glass-panel rounded-2xl shadow-2xl flex overflow-hidden w-full max-w-4xl h-[550px] relative z-10 fade-in-up" style="animation-delay: 0s;">
+        <div class="w-1/2 bg-[#0d2a4d] p-12 flex flex-col justify-center relative overflow-hidden hidden md:flex">
+            <div class="absolute -top-10 -left-10 text-white opacity-5 text-[200px]"><i class="fa-solid fa-mountain"></i></div>
+            <div class="relative z-10">
+                <div class="flex items-center text-teal mb-8">
+                    <div class="bg-teal bg-opacity-20 p-3 rounded-xl mr-4"><i class="fa-solid fa-mountain text-4xl"></i></div>
+                    <h1 class="text-4xl font-bold text-white tracking-tight">MineRH <span class="text-teal">360</span></h1>
+                </div>
+                <h2 class="text-3xl font-bold text-white mb-4 leading-tight">Gestión de Personas y Acreditación Laboral</h2>
+                <p class="text-gray-300 text-sm leading-relaxed mb-8">La plataforma integral que centraliza tus documentos, controla vencimientos y administra a tu equipo de manera segura.</p>
+            </div>
+        </div>
+
+        <div class="w-full md:w-1/2 p-12 flex flex-col justify-center bg-white">
+            <h3 class="text-3xl font-bold text-gray-800 mb-2">Iniciar Sesión</h3>
+            <p class="text-gray-500 text-sm mb-8">Ingresa tus credenciales para continuar.</p>
+            <form id="loginForm" class="space-y-6">
+                <div class="input-group relative">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Usuario</label>
+                    <div class="relative">
+                        <i class="fa-regular fa-user absolute left-4 top-3.5 text-gray-400 transition-all duration-300 input-icon"></i>
+                        <input type="text" id="username" required placeholder="Ej: superadmin" class="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-teal transition-all duration-300 text-sm">
+                    </div>
+                </div>
+                <div class="input-group relative">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Contraseña</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-4 top-3.5 text-gray-400 transition-all duration-300 input-icon"></i>
+                        <input type="password" id="password" required placeholder="••••••••" class="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-teal transition-all duration-300 text-sm">
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center text-gray-600 cursor-pointer"><input type="checkbox" class="mr-2 rounded text-teal focus:ring-teal"> Recordarme</label>
+                    <a href="#" onclick="event.preventDefault(); alert('Solicita el cambio de contraseña al administrador.')" class="text-teal hover:underline font-medium">¿Olvidaste tu contraseña?</a>
+                </div>
+                <button type="submit" class="w-full text-white font-bold py-3.5 rounded-xl btn-primary">Ingresar al Sistema <i class="fa-solid fa-arrow-right ml-2"></i></button>
+            </form>
+            <div class="mt-8 text-center text-sm text-gray-500">¿No tienes cuenta? <a href="#" onclick="event.preventDefault(); alert('Registro por invitación del administrador.')" class="text-teal hover:underline font-bold transition">Regístrate aquí</a></div>
+        </div>
+    </div>
+
+    <!-- MODAL RECUPERAR CONTRASEÑA -->
+    <div id="modalRecuperar" class="fixed inset-0 bg-black bg-opacity-60 hidden flex items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 transform transition-all duration-300 scale-95 opacity-0" id="modalRecuperarContenido">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Recuperar Contraseña</h3>
+                <button onclick="cerrarModalRecuperar()" class="text-gray-400 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div id="paso1">
+                <p class="text-sm text-gray-500 mb-4">Ingresa tu correo electrónico registrado.</p>
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium text-gray-700 mb-2">Correo Electrónico</label><input type="email" id="recuperarEmail" required placeholder="Ej: jperez@empresa.com" class="w-full border-2 border-gray-200 rounded-xl p-3 text-sm focus:border-teal focus:outline-none transition"></div>
+                    <button onclick="solicitarCodigo()" class="w-full text-white px-4 py-3 rounded-xl font-bold btn-primary">Enviar Código</button>
+                </div>
+            </div>
+            <div id="paso2" class="hidden">
+                <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 p-3 rounded-lg mb-4 text-sm"><i class="fa-solid fa-circle-info mr-2"></i> Código (Simulación): <strong id="codigo-simulado" class="text-lg ml-1"></strong></div>
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium text-gray-700 mb-2">Código</label><input type="text" id="recuperarToken" required placeholder="Ej: A1B2C3" class="w-full border-2 border-gray-200 rounded-xl p-3 text-sm focus:border-teal focus:outline-none transition uppercase"></div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-2">Nueva Contraseña</label><input type="password" id="recuperarNuevaPassword" required placeholder="••••••••" class="w-full border-2 border-gray-200 rounded-xl p-3 text-sm focus:border-teal focus:outline-none transition"></div>
+                    <button onclick="cambiarPassword()" class="w-full text-white px-4 py-3 rounded-xl font-bold btn-primary">Actualizar Contraseña</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL REGISTRO -->
+    <div id="modalRegistro" class="fixed inset-0 bg-black bg-opacity-60 hidden flex items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 transform transition-all duration-300 scale-95 opacity-0" id="modalContenido">
+            <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-bold text-gray-800">Crear Cuenta</h3><button onclick="cerrarModalRegistro()" class="text-gray-400 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-xl"></i></button></div>
+            <form id="registroForm" class="space-y-5">
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Usuario</label><input type="text" id="newUsername" required placeholder="Ej: jperez" class="w-full border-2 border-gray-200 rounded-xl p-3 text-sm focus:border-teal focus:outline-none transition"></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Contraseña</label><input type="password" id="newPassword" required placeholder="••••••••" class="w-full border-2 border-gray-200 rounded-xl p-3 text-sm focus:border-teal focus:outline-none transition"></div>
+                <div class="pt-4"><button type="submit" class="w-full text-white px-4 py-3 rounded-xl font-bold btn-primary">Registrarse</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+    
+    <script>
+        const API_URL = '/api';
+        let usuarioRecuperacion = '';
+
+        function mostrarToast(mensaje, tipo = 'success') {
+            const contenedor = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bgClass = tipo === 'success' ? 'bg-green-500' : 'bg-red-500';
+            let icono = tipo === 'success' ? 'fa-check-circle' : 'fa-circle-xmark';
+            toast.className = `${bgClass} text-white px-6 py-3 rounded-xl shadow-2xl flex items-center animate-slide-in transform transition-all duration-300 mb-2`;
+            toast.innerHTML = `<i class="fa-solid ${icono} mr-3 text-lg"></i> <span class="font-medium">${mensaje}</span>`;
+            contenedor.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Verificando...';
+            btn.disabled = true;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            try {
+                const res = await fetch(`${API_URL}/login`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    sessionStorage.setItem('minerhToken', data.token);
+                    localStorage.setItem('usuarioLogueado', data.usuario);
+                    localStorage.setItem('nombreRealUsuario', data.nombre_real);
+                    localStorage.setItem('fotoUsuario', data.foto_url || '');
+                    localStorage.setItem('rolUsuario', data.rol);
+                    localStorage.setItem('empresaId', data.empresa_id);
+                    localStorage.setItem('empresaNombre', data.empresa_nombre);
+                    document.getElementById('loginCard').classList.add('fade-out');
+                    if (data.rol === 'SuperAdmin') setTimeout(() => { window.location.href = 'superadmin.html'; }, 500);
+                    else setTimeout(() => { window.location.href = 'inicio.html'; }, 500);
+                } else {
+                    mostrarToast(data.error || 'Credenciales incorrectas', 'error');
+                    btn.innerHTML = originalText; btn.disabled = false;
+                }
+            } catch (error) {
+                mostrarToast("Error de conexión", "error");
+                btn.innerHTML = originalText; btn.disabled = false;
+            }
+        });
+
+        function abrirModalRecuperar(event) {
+            event.preventDefault();
+            document.getElementById('paso1').classList.remove('hidden');
+            document.getElementById('paso2').classList.add('hidden');
+            document.getElementById('recuperarEmail').value = '';
+            const modal = document.getElementById('modalRecuperar');
+            const contenido = document.getElementById('modalRecuperarContenido');
+            modal.classList.remove('hidden');
+            setTimeout(() => { contenido.classList.remove('scale-95', 'opacity-0'); contenido.classList.add('scale-100', 'opacity-100'); }, 10);
+        }
+        function cerrarModalRecuperar() {
+            const modal = document.getElementById('modalRecuperar');
+            const contenido = document.getElementById('modalRecuperarContenido');
+            contenido.classList.remove('scale-100', 'opacity-100'); contenido.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+        async function solicitarCodigo() {
+            const email = document.getElementById('recuperarEmail').value;
+            if (!email) return mostrarToast('Ingresa tu correo', 'error');
+            try {
+                const res = await fetch(`${API_URL}/recuperar-solicitar`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    usuarioRecuperacion = data.username;
+                    document.getElementById('codigo-simulado').innerText = data.codigo_simulado;
+                    document.getElementById('paso1').classList.add('hidden');
+                    document.getElementById('paso2').classList.remove('hidden');
+                    mostrarToast('Código generado', 'success');
+                } else { mostrarToast(data.error, 'error'); }
+            } catch (error) { mostrarToast("Error de conexión", "error"); }
+        }
+        async function cambiarPassword() {
+            const token = document.getElementById('recuperarToken').value;
+            const nueva = document.getElementById('recuperarNuevaPassword').value;
+            if (!token || !nueva) return mostrarToast('Completa todos los campos', 'error');
+            try {
+                const res = await fetch(`${API_URL}/recuperar-cambiar`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: usuarioRecuperacion, token, nueva_password: nueva })
+                });
+                const data = await res.json();
+                if (res.ok) { mostrarToast('¡Contraseña actualizada!', 'success'); cerrarModalRecuperar(); }
+                else { mostrarToast(data.error, 'error'); }
+            } catch (error) { mostrarToast("Error de conexión", "error"); }
+        }
+
+        function abrirModalRegistro(event) {
+            event.preventDefault();
+            const modal = document.getElementById('modalRegistro');
+            const contenido = document.getElementById('modalContenido');
+            modal.classList.remove('hidden');
+            setTimeout(() => { contenido.classList.remove('scale-95', 'opacity-0'); contenido.classList.add('scale-100', 'opacity-100'); }, 10);
+        }
+        function cerrarModalRegistro() {
+            const modal = document.getElementById('modalRegistro');
+            const contenido = document.getElementById('modalContenido');
+            contenido.classList.remove('scale-100', 'opacity-100'); contenido.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); document.getElementById('registroForm').reset(); }, 300);
+        }
+        document.getElementById('registroForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            try {
+                const res = await fetch(`${API_URL}/registro`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (res.ok) { mostrarToast('¡Usuario creado!', 'success'); cerrarModalRegistro(); }
+                else { mostrarToast(data.error || 'Error al registrar', 'error'); }
+            } catch (error) { mostrarToast("Error de conexión", "error"); }
+        });
+    </script>
+</body>
+</html>

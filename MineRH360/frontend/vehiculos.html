@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineRH 360 - Vehículos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script>
+        if (!localStorage.getItem('usuarioLogueado')) window.location.href = 'login.html';
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('modoOscuro') === 'true') document.body.classList.add('dark-mode');
+        });
+        function toggleModoOscuro() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('modoOscuro', document.body.classList.contains('dark-mode'));
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-sidebar { background-color: #0b1f3a; }
+        .bg-topbar { background-color: #0d2a4d; }
+        .text-teal { color: #00a896; }
+        .bg-teal { background-color: #00a896; }
+    </style>
+<script src="js/session.js"></script>
+</head>
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+    <aside class="w-64 bg-sidebar text-white flex flex-col hidden md:flex">
+        <div class="h-16 flex items-center px-6 border-b border-gray-700">
+            <i class="fa-solid fa-snowflake text-2xl mr-3 text-teal"></i>
+            <span class="font-bold text-lg tracking-wide" id="nombre-empresa-sidebar">Cargando...</span>
+        </div>
+        <nav class="flex-1 py-4">
+            <a href="inicio.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-house w-6"></i> Inicio</a>
+            <a href="trabajadores.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-users w-6"></i> Personal de Faena</a>
+            <a href="usuarios.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-user-tie w-6"></i> Usuarios del Sistema</a>
+            <a href="index.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-regular fa-folder-open w-6"></i> Documentos</a>
+            <a href="vehiculos.html" class="flex items-center px-6 py-3 bg-teal text-white font-medium shadow-inner"><i class="fa-solid fa-truck w-6"></i> Vehículos</a>
+            <a href="alertas.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-regular fa-bell w-6"></i> Alertas</a>
+            <a href="reportes.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-chart-simple w-6"></i> Reportes</a>
+        <a href="enterprise.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white">Centro operacional</a></nav>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-topbar text-white flex items-center justify-between px-6 shadow-md z-10">
+            <div class="flex items-center">
+                <i class="fa-solid fa-truck text-3xl text-teal mr-3"></i>
+                <h1 class="text-2xl font-bold mr-4">Gestión de Vehículos</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleModoOscuro()" class="btn-dark-mode"><i class="fa-solid fa-moon"></i></button>
+                <div onclick="cerrarSesion()" class="flex items-center border border-gray-600 rounded-full pl-1 pr-3 py-1 cursor-pointer hover:bg-gray-800 transition">
+                    <div id="contenedor-foto" class="bg-teal h-8 w-8 rounded-full flex items-center justify-center font-bold mr-2 uppercase overflow-hidden border border-gray-500">
+                        <img id="foto-usuario" src="" class="w-full h-full object-cover hidden">
+                        <span id="inicial-usuario">U</span>
+                    </div>
+                    <span class="text-sm" id="nombre-usuario">Cargando...</span>
+                    <i class="fa-solid fa-power-off text-xs ml-2 text-red-400"></i>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                <div><h2 class="text-2xl font-bold text-gray-800">Vehículos</h2><p class="text-gray-500 text-sm">Documentación legal y mantenciones</p></div>
+                <div class="flex space-x-3">
+                    <a href="/api/descargar-plantilla/vehiculos" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md font-medium flex items-center text-sm shadow transition"><i class="fa-solid fa-file-excel mr-2"></i> Descargar Excel</a>
+                    <button onclick="document.getElementById('input-excel-masivo').click()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium flex items-center text-sm shadow transition"><i class="fa-solid fa-upload mr-2"></i> Carga Masiva</button>
+                    <input type="file" id="input-excel-masivo" accept=".xlsx" class="hidden" onchange="cargarMasivaVehiculos(event)">
+                    <button onclick="abrirModalVehiculo()" class="bg-teal hover:bg-teal-700 text-white px-4 py-2 rounded-md font-medium flex items-center text-sm shadow transition"><i class="fa-solid fa-plus mr-2"></i> Nuevo Vehículo</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow border border-gray-200">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-[#0b1f3a] text-white">
+                        <tr><th class="p-4">Patente</th><th class="p-4">Marca / Modelo</th><th class="p-4">Conductor</th><th class="p-4 text-center">Acciones</th></tr>
+                    </thead>
+                    <tbody id="tabla-vehiculos" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL VEHICULO -->
+    <div id="modalVehiculo" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-xl font-bold mb-4">Nuevo Vehículo</h3>
+            <form id="formVehiculo" class="space-y-3">
+                <input type="text" name="patente" placeholder="Patente (Ej: ABCD12)" required class="w-full border p-2 rounded">
+                <input type="text" name="marca" placeholder="Marca" required class="w-full border p-2 rounded">
+                <input type="text" name="modelo" placeholder="Modelo" required class="w-full border p-2 rounded">
+                <input type="number" name="anio" placeholder="Año" required class="w-full border p-2 rounded">
+                <input type="text" name="conductor_asignado" placeholder="Conductor Asignado" class="w-full border p-2 rounded">
+                <div class="flex justify-end space-x-2 mt-4"><button type="button" onclick="cerrarModalVehiculo()" class="px-4 py-2 border rounded">Cancelar</button><button type="submit" class="bg-teal text-white px-4 py-2 rounded">Guardar</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DOCUMENTOS VEHICULO -->
+    <div id="modalDocVehiculo" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-lg">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="text-xl font-bold">Documentos: <span id="lbl-patente" class="text-teal"></span></h3>
+                <button onclick="cerrarModalDoc()" class="text-gray-500 hover:text-red-500"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="mb-4 max-h-60 overflow-y-auto bg-gray-50 p-2 rounded border" id="lista-docs-vehiculo"></div>
+
+            <!-- FORMULARIO SIN SELECTOR DE ESTADO -->
+            <form id="formDocVehiculo" class="space-y-3 bg-gray-50 p-4 rounded border">
+                <p class="text-sm font-bold text-gray-600 mb-2">Subir Nuevo Documento:</p>
+                <input type="hidden" name="patente" id="doc-patente">
+                <input type="file" name="archivo" multiple required class="w-full border p-2 rounded text-sm bg-white">
+                <select name="tipo" class="w-full border p-2 rounded text-sm">
+                    <option>Permiso de Circulación</option>
+                    <option>Seguro Obligatorio</option>
+                    <option>Revisión Técnica</option>
+                    <option>Certificado de Gases</option>
+                    <option>Certificado Supresión Incendios</option>
+                    <option>Certificado de Mantención</option>
+                    <option>Estándar de Revisión de Ingreso</option>
+                </select>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-xs text-gray-500">F. Emisión</label>
+                        <input type="date" name="fecha_emision" required class="w-full border p-2 rounded text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500">F. Vencimiento</label>
+                        <input type="date" name="fecha_vencimiento" required class="w-full border p-2 rounded text-sm">
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-2 mt-2"><button type="submit" class="bg-teal text-white px-4 py-2 rounded w-full font-medium">Subir Documento(s)</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ACREDITACIÓN VEHICULO -->
+    <div id="modalAcreditacionVehiculo" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="text-lg font-bold text-gray-800">Acreditación: <span id="acred-patente" class="text-teal"></span></h3>
+                <button onclick="cerrarModalAcreditacionVehiculo()" class="text-gray-500 hover:text-red-500"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div id="lista-acreditacion-vehiculo" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- MODAL VISOR PDF -->
+    <div id="modalPdf" class="fixed inset-0 bg-black bg-opacity-80 hidden flex items-center justify-center z-[100] transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-5xl h-[95vh] p-4 flex flex-col transform transition-transform duration-300 scale-95 opacity-0" id="modalPdfContenido">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="text-xl font-bold text-gray-800" id="titulo-pdf">Vista Previa</h3>
+                <div class="space-x-2">
+                    <button onclick="descargarDesdeVisor()" class="bg-teal hover:bg-teal-700 text-white px-3 py-1 rounded text-sm transition" title="Descargar PDF"><i class="fa-solid fa-download mr-1"></i> Descargar</button>
+                    <button onclick="cerrarModalPdf()" class="text-gray-500 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-2xl"></i></button>
+                </div>
+            </div>
+            <div class="flex-1 bg-gray-100 rounded-lg overflow-auto flex justify-center p-4" id="contenedor-pdf">
+                <div id="loader-pdf" class="hidden flex-col items-center justify-center">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-teal mb-2"></div>
+                    <p class="text-gray-500 text-sm">Cargando documento...</p>
+                </div>
+                <canvas id="canvas-pdf" class="max-w-full h-auto shadow-lg"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+    </script>
+
+    <script>
+        const API_URL = '/api';
+        const empresaId = localStorage.getItem('empresaId');
+        const empresaNombre = localStorage.getItem('empresaNombre');
+        const nombreRealActivo = localStorage.getItem('nombreRealUsuario') || 'Usuario';
+        const fotoUsuario = localStorage.getItem('fotoUsuario');
+        let patenteActual = '';
+        let pdfDoc = null;
+        let nombreArchivoActual = '';
+
+        if(empresaNombre) document.getElementById('nombre-empresa-sidebar').innerText = empresaNombre;
+        document.getElementById('nombre-usuario').innerText = nombreRealActivo;
+        if(fotoUsuario && fotoUsuario !== 'null' && fotoUsuario !== 'undefined' && fotoUsuario !== '') {
+            document.getElementById('foto-usuario').src = `${API_URL}/ver/${fotoUsuario}`;
+            document.getElementById('foto-usuario').classList.remove('hidden');
+            document.getElementById('inicial-usuario').classList.add('hidden');
+        } else {
+            document.getElementById('inicial-usuario').innerText = nombreRealActivo.charAt(0).toUpperCase();
+        }
+
+        async function cargarVehiculos() {
+            const res = await fetch(`${API_URL}/vehiculos?empresa_id=${empresaId}`);
+            const vehiculos = await res.json();
+            const tabla = document.getElementById('tabla-vehiculos');
+            tabla.innerHTML = '';
+            vehiculos.forEach(v => {
+                const botonAcreditacion = `<button onclick="verAcreditacionVehiculo('${v.patente}')" class="text-blue-500 hover:text-blue-700 transition transform hover:scale-110" title="Ver Acreditación"><i class="fa-solid fa-clipboard-check"></i></button>`;
+                tabla.insertAdjacentHTML("beforeend", `
+                    <tr class="hover:bg-gray-50">
+                        <td class="p-4 font-bold text-gray-800">${v.patente}</td>
+                        <td class="p-4">${v.marca} ${v.modelo} (${v.anio})</td>
+                        <td class="p-4">${v.conductor_asignado || 'Sin asignar'}</td>
+                        <td class="p-4 text-center space-x-3">
+                            ${botonAcreditacion}
+                            <button onclick="abrirModalDoc('${v.patente}')" class="bg-teal text-white px-2 py-1 rounded text-xs"><i class="fa-solid fa-folder-open mr-1"></i> Docs</button>
+                            <button onclick="eliminarVehiculo(${v.id})" class="bg-red-500 text-white px-2 py-1 rounded text-xs"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`);
+            });
+        }
+
+        async function verAcreditacionVehiculo(patente) {
+            document.getElementById('acred-patente').innerText = patente;
+            const lista = document.getElementById('lista-acreditacion-vehiculo');
+            lista.innerHTML = '<p class="text-center text-gray-500 text-sm">Verificando...</p>';
+            document.getElementById('modalAcreditacionVehiculo').classList.remove('hidden');
+
+            try {
+                const res = await fetch(`${API_URL}/acreditacion/vehiculo/${patente}?empresa_id=${empresaId}`);
+                const data = await res.json();
+                lista.innerHTML = '';
+                let faltantes = 0;
+
+                data.estado.forEach(item => {
+                    if(!item.cargado) faltantes++;
+                    const icono = item.cargado ? '<i class="fa-solid fa-circle-check text-green-500 text-lg"></i>' : '<i class="fa-solid fa-circle-xmark text-red-500 text-lg"></i>';
+                    const color = item.cargado ? 'text-gray-600' : 'text-red-600 font-medium';
+                    const bg = item.cargado ? 'bg-gray-50' : 'bg-red-50';
+                    lista.insertAdjacentHTML("beforeend", `
+                        <div class="flex items-center justify-between p-3 ${bg} rounded border border-gray-200">
+                            <span class="${color}">${item.documento}</span>
+                            ${icono}
+                        </div>`);
+                });
+
+                if (faltantes === 0) lista.insertAdjacentHTML("beforeend", `<div class="mt-4 text-center text-green-600 font-bold text-sm">¡Vehículo Acreditado!</div>`);
+                else lista.insertAdjacentHTML("beforeend", `<div class="mt-4 text-center text-red-600 font-bold text-sm">Faltan ${faltantes} documento(s)</div>`);
+
+            } catch (error) { lista.innerHTML = '<p class="text-red-500 text-sm">Error al verificar.</p>'; }
+        }
+        function cerrarModalAcreditacionVehiculo() { document.getElementById('modalAcreditacionVehiculo').classList.add('hidden'); }
+
+        function abrirModalVehiculo() { document.getElementById('modalVehiculo').classList.remove('hidden'); }
+        function cerrarModalVehiculo() { document.getElementById('modalVehiculo').classList.add('hidden'); }
+        
+        async function abrirModalDoc(patente) { 
+            patenteActual = patente;
+            document.getElementById('lbl-patente').innerText = patente;
+            document.getElementById('doc-patente').value = patente;
+            document.getElementById('modalDocVehiculo').classList.remove('hidden'); 
+            await cargarDocsVehiculo(patente);
+        }
+        function cerrarModalDoc() { document.getElementById('modalDocVehiculo').classList.add('hidden'); }
+
+        async function cargarDocsVehiculo(patente) {
+            const res = await fetch(`${API_URL}/documentos-vehiculos?empresa_id=${empresaId}&patente=${patente}`);
+            const docs = await res.json();
+            const contenedor = document.getElementById('lista-docs-vehiculo');
+            contenedor.innerHTML = '';
+            if(docs.length === 0) { contenedor.innerHTML = '<p class="text-xs text-gray-500 text-center">No hay documentos subidos.</p>'; } 
+            else {
+                docs.forEach(d => {
+                    let badge = d.estado === 'Vigente' ? 'bg-green-100 text-green-700' : (d.estado === 'Vencido' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700');
+                    contenedor.insertAdjacentHTML("beforeend", `
+                        <div class="flex justify-between items-center text-xs border-b py-2">
+                            <div><p class="font-medium text-gray-800">${d.tipo}</p><span class="${badge} px-2 py-0.5 rounded font-bold">${d.estado}</span></div>
+                            <div class="space-x-2">
+                                <button onclick="abrirModalPdf('${d.nombre}')" class="text-teal hover:text-teal-700" title="Ver"><i class="fa-regular fa-eye"></i></button>
+                                <button onclick="descargarDocumento('${d.nombre}')" class="text-teal hover:text-teal-700" title="Descargar"><i class="fa-solid fa-download"></i></button>
+                            </div>
+                        </div>`);
+                });
+            }
+        }
+
+        async function abrirModalPdf(nombreArchivo) {
+            const modal = document.getElementById('modalPdf');
+            const contenido = document.getElementById('modalPdfContenido');
+            const canvas = document.getElementById('canvas-pdf');
+            const loader = document.getElementById('loader-pdf');
+            const titulo = document.getElementById('titulo-pdf');
+            
+            nombreArchivoActual = nombreArchivo;
+            titulo.innerText = nombreArchivo;
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => { contenido.classList.remove('scale-95', 'opacity-0'); contenido.classList.add('scale-100', 'opacity-100'); }, 10);
+            canvas.classList.add('hidden');
+            loader.classList.remove('hidden');
+            loader.classList.add('flex');
+
+            try {
+                const loadingTask = pdfjsLib.getDocument({url:`${API_URL}/ver/${nombreArchivo}`, httpHeaders:authHeaders()});
+                pdfDoc = await loadingTask.promise;
+                const page = await pdfDoc.getPage(1);
+                const viewport = page.getViewport({ scale: 1.5 });
+                const context = canvas.getContext('2d');
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+                await page.render({ canvasContext: context, viewport: viewport }).promise;
+                loader.classList.add('hidden');
+                loader.classList.remove('flex');
+                canvas.classList.remove('hidden');
+            } catch (error) {
+                console.error("Error al cargar PDF:", error);
+                loader.innerHTML = '<p class="text-red-500 text-center">No se pudo previsualizar. Por favor, descárgalo.</p>';
+            }
+        }
+
+        function cerrarModalPdf() {
+            const modal = document.getElementById('modalPdf');
+            const contenido = document.getElementById('modalPdfContenido');
+            contenido.classList.remove('scale-100', 'opacity-100'); 
+            contenido.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); pdfDoc = null; }, 300);
+        }
+
+        function descargarDesdeVisor() { downloadPrivate(`${API_URL}/descargar/${nombreArchivoActual}`); }
+        function descargarDocumento(nombre) { downloadPrivate(`${API_URL}/descargar/${nombre}`); }
+
+        document.getElementById('formVehiculo').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target).entries());
+            data.empresa_id = empresaId;
+            await fetch(`${API_URL}/vehiculos`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+            cerrarModalVehiculo(); cargarVehiculos();
+        });
+
+        document.getElementById('formDocVehiculo').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            const archivos = formData.getAll('archivo');
+            if(archivos.length === 0) return alert('Selecciona archivo(s)');
+            
+            for(let i=0; i<archivos.length; i++){
+                const fd = new FormData();
+                fd.append('archivo', archivos[i]);
+                fd.append('empresa_id', empresaId);
+                fd.append('patente', patenteActual);
+                fd.append('tipo', formData.get('tipo'));
+                fd.append('fecha_emision', formData.get('fecha_emision'));
+                fd.append('fecha_vencimiento', formData.get('fecha_vencimiento'));
+                // No enviamos estado, el backend lo calcula
+                await fetch(`${API_URL}/subir-vehiculo`, { method: 'POST', body: fd });
+            }
+            alert('Documentos subidos. El estado se calculó automáticamente.');
+            form.reset();
+            cargarDocsVehiculo(patenteActual);
+        });
+
+        async function eliminarVehiculo(id) {
+            if(confirm('¿Eliminar este vehículo?')) {
+                await fetch(`${API_URL}/eliminar-vehiculo/${id}`, { method: 'DELETE' });
+                cargarVehiculos();
+            }
+        }
+
+        async function cargarMasivaVehiculos(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            const formData = new FormData();
+            formData.append('archivo', file);
+            formData.append('empresa_id', empresaId);
+            try {
+                const res = await fetch(`${API_URL}/vehiculos/masivo`, { method: 'POST', body: formData });
+                const data = await res.json();
+                if(res.ok) { alert(data.mensaje); cargarVehiculos(); } else { alert(data.error); }
+            } catch(e) { alert('Error de conexión'); }
+            event.target.value = '';
+        }
+
+        function cerrarSesion() { sessionStorage.removeItem('minerhToken'); localStorage.clear(); window.location.href = 'login.html'; }
+        document.addEventListener('DOMContentLoaded', cargarVehiculos);
+    </script>
+</body>
+</html>

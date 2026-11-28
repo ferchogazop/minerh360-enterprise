@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineRH 360 - Panel de Super Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script>
+        if (!localStorage.getItem('usuarioLogueado') || localStorage.getItem('rolUsuario') !== 'SuperAdmin') {
+            window.location.href = 'login.html';
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('modoOscuro') === 'true') document.body.classList.add('dark-mode');
+        });
+        function toggleModoOscuro() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('modoOscuro', document.body.classList.contains('dark-mode'));
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-sidebar { background-color: #0b1f3a; }
+        .bg-topbar { background-color: #0d2a4d; }
+        .text-teal { color: #00a896; }
+        .bg-teal { background-color: #00a896; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .animate-slide-in { animation: slideIn 0.3s ease-out forwards; }
+    </style>
+<script src="js/session.js"></script>
+</head>
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-sidebar text-white flex flex-col hidden md:flex">
+        <div class="h-16 flex items-center px-6 border-b border-gray-700">
+            <i class="fa-solid fa-server text-2xl mr-3 text-teal"></i>
+            <span class="font-bold text-lg tracking-wide">MineRH 360<br><span class="text-xs font-normal text-gray-400">Control Maestro</span></span>
+        </div>
+        <nav class="flex-1 py-4">
+            <a href="superadmin.html" class="flex items-center px-6 py-3 bg-teal text-white font-medium shadow-inner"><i class="fa-solid fa-building w-6"></i> Empresas</a>
+        </nav>
+        <div class="p-4 border-t border-gray-700">
+            <div class="flex items-center text-teal">
+                <i class="fa-solid fa-mountain text-2xl mr-2"></i>
+                <div><div class="font-bold text-white">MineRH 360</div><div class="text-xs text-gray-400">SuperAdmin</div></div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-topbar text-white flex items-center justify-between px-6 shadow-md z-10">
+            <div class="flex items-center">
+                <i class="fa-solid fa-shield-halved text-3xl text-teal mr-3"></i>
+                <h1 class="text-2xl font-bold mr-4">Panel de Super Administrador</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleModoOscuro()" class="btn-dark-mode" title="Modo Oscuro"><i class="fa-solid fa-moon"></i></button>
+                <div onclick="cerrarSesion()" class="flex items-center border border-gray-600 rounded-full pl-1 pr-3 py-1 cursor-pointer hover:bg-gray-800 transition">
+                    <div class="bg-purple-600 h-8 w-8 rounded-full flex items-center justify-center font-bold mr-2 uppercase">SA</div>
+                    <span class="text-sm">SuperAdmin</span>
+                    <i class="fa-solid fa-power-off text-xs ml-2 text-red-400"></i>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 relative">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 animate-fade-in">
+                <div class="bg-white p-6 rounded-lg shadow border border-gray-200 flex items-center card-hover">
+                    <div class="bg-blue-100 text-blue-600 h-14 w-14 rounded-full flex items-center justify-center mr-4 text-2xl"><i class="fa-solid fa-building"></i></div>
+                    <div><p class="text-gray-500 text-sm font-medium">Empresas Registradas</p><h3 class="text-3xl font-bold text-gray-800" id="metric-empresas">0</h3></div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border border-gray-200 flex items-center card-hover">
+                    <div class="bg-green-100 text-green-600 h-14 w-14 rounded-full flex items-center justify-center mr-4 text-2xl"><i class="fa-solid fa-users"></i></div>
+                    <div><p class="text-gray-500 text-sm font-medium">Usuarios Totales</p><h3 class="text-3xl font-bold text-gray-800" id="metric-usuarios">0</h3></div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border border-gray-200 flex items-center card-hover">
+                    <div class="bg-purple-100 text-purple-600 h-14 w-14 rounded-full flex items-center justify-center mr-4 text-2xl"><i class="fa-regular fa-folder-open"></i></div>
+                    <div><p class="text-gray-500 text-sm font-medium">Documentos Totales</p><h3 class="text-3xl font-bold text-gray-800" id="metric-documentos">0</h3></div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-6 animate-fade-in" style="animation-delay: 0s;">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-building text-3xl text-teal mr-3"></i>
+                    <h2 class="text-2xl font-bold text-gray-800">Gestión de Empresas</h2>
+                </div>
+                <button onclick="abrirModalEmpresa()" class="bg-teal hover:bg-teal-700 text-white px-4 py-2 rounded-md font-medium flex items-center shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-plus mr-2"></i> Nueva Empresa
+                </button>
+            </div>
+
+            <div class="bg-white rounded-lg shadow border border-gray-200 animate-fade-in" style="animation-delay: 0s;">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-[#0b1f3a] text-white">
+                            <tr>
+                                <th class="p-4 font-medium">ID</th>
+                                <th class="p-4 font-medium">Empresa</th>
+                                <th class="p-4 font-medium text-center">Usuarios</th>
+                                <th class="p-4 font-medium text-center">Docs</th>
+                                <th class="p-4 font-medium text-center">Estado</th>
+                                <th class="p-4 font-medium text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-empresas" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="loader" class="absolute inset-0 bg-white bg-opacity-70 flex items-center justify-center z-40 hidden">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-teal"></div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <div id="modalEmpresa" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-md p-6 transform transition-transform duration-300 scale-95 opacity-0" id="modalEmpresaContenido">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Registrar Nueva Empresa</h3>
+                <button onclick="cerrarModalEmpresa()" class="text-gray-500 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="formEmpresa" class="space-y-4">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Nombre de la Empresa</label><input type="text" name="nombre_empresa" required placeholder="Ej: Constructora Andes" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                <div class="border-t pt-4 mt-2">
+                    <p class="text-sm font-bold text-gray-700 mb-3">Administrador:</p>
+                    <div class="space-y-3">
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Usuario</label><input type="text" name="admin_username" required placeholder="Ej: admin_andes" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label><input type="text" name="admin_password" required placeholder="Ej: 123456" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6"><button type="button" onclick="cerrarModalEmpresa()" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition">Cancelar</button><button type="submit" class="bg-teal text-white px-4 py-2 rounded-md font-medium hover:bg-teal-700 shadow transition">Crear Empresa</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalDetalle" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-lg p-6 transform transition-transform duration-300 scale-95 opacity-0" id="modalDetalleContenido">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Detalle de la Empresa</h3>
+                <button onclick="cerrarModalDetalle()" class="text-gray-500 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-gray-50 p-3 rounded-lg border border-gray-200"><p class="text-sm text-gray-500">Nombre de la Empresa</p><p class="text-lg font-bold text-gray-800" id="detalle-nombre">-</p></div>
+                <div class="bg-gray-50 p-3 rounded-lg border border-gray-200"><p class="text-sm text-gray-500">Administrador (Login)</p><p class="text-lg font-bold text-teal" id="detalle-admin">-</p></div>
+                <div><p class="text-sm font-bold text-gray-700 mb-2">Trabajadores Registrados:</p><ul id="detalle-trabajadores" class="space-y-2 max-h-40 overflow-y-auto text-sm text-gray-600"></ul></div>
+            </div>
+            <div class="flex justify-end mt-6"><button onclick="cerrarModalDetalle()" class="px-4 py-2 bg-gray-200 rounded-md text-gray-700 hover:bg-gray-300 transition">Cerrar</button></div>
+        </div>
+    </div>
+
+    <div id="modalEditar" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-md p-6 transform transition-transform duration-300 scale-95 opacity-0" id="modalEditarContenido">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Editar Empresa</h3>
+                <button onclick="cerrarModalEditar()" class="text-gray-500 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="formEditar" class="space-y-4">
+                <input type="hidden" id="edit-id">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Nombre de la Empresa</label><input type="text" id="edit-nombre" required class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                <div class="border-t pt-4 mt-2">
+                    <p class="text-sm font-bold text-gray-700 mb-3">Cambiar Contraseña del Admin (Opcional):</p>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Nueva Contraseña</label><input type="text" id="edit-password" placeholder="Dejar en blanco para no cambiar" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-teal focus:outline-none"></div>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6"><button type="button" onclick="cerrarModalEditar()" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition">Cancelar</button><button type="submit" class="bg-teal text-white px-4 py-2 rounded-md font-medium hover:bg-teal-700 shadow transition">Guardar Cambios</button></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // AQUI ESTA EL CAMBIO CLAVE: LA URL DE RENDER
+        const API_URL = '/api';
+
+        function mostrarToast(mensaje, tipo = 'success') {
+            const contenedor = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bgClass = tipo === 'success' ? 'bg-green-500' : 'bg-red-500';
+            let icono = tipo === 'success' ? 'fa-check-circle' : 'fa-circle-xmark';
+            toast.className = `${bgClass} text-white px-6 py-3 rounded-lg shadow-lg flex items-center animate-slide-in transform transition-all duration-300 mb-2`;
+            toast.innerHTML = `<i class="fa-solid ${icono} mr-3 text-lg"></i> <span class="font-medium">${mensaje}</span>`;
+            contenedor.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        async function cargarMetricas() {
+            try {
+                const res = await fetch(`${API_URL}/superadmin/metricas`);
+                const data = await res.json();
+                document.getElementById('metric-empresas').innerText = data.total_empresas;
+                document.getElementById('metric-usuarios').innerText = data.total_usuarios;
+                document.getElementById('metric-documentos').innerText = data.total_documentos;
+            } catch (error) { console.error(error); }
+        }
+
+        async function cargarEmpresas() {
+            const loader = document.getElementById('loader');
+            if(loader) loader.classList.remove('hidden');
+            try {
+                // RUTA CORRECTA: /superadmin/empresas
+                const res = await fetch(`${API_URL}/superadmin/empresas`);
+                const empresas = await res.json();
+                const tabla = document.getElementById('tabla-empresas');
+                tabla.innerHTML = '';
+
+                empresas.forEach(e => {
+                    const badgeEstado = e.estado === 'Activa' 
+                        ? '<span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-bold">Activa</span>'
+                        : '<span class="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-bold">Suspendida</span>';
+
+                    const botonEstado = e.estado === 'Activa'
+                        ? `<button onclick="cambiarEstado(${e.id}, 'Suspendida')" class="text-orange-500 hover:text-orange-700 transition" title="Suspender"><i class="fa-solid fa-pause-circle"></i></button>`
+                        : `<button onclick="cambiarEstado(${e.id}, 'Activa')" class="text-green-500 hover:text-green-700 transition" title="Activar"><i class="fa-solid fa-play-circle"></i></button>`;
+
+                    tabla.insertAdjacentHTML("beforeend", `
+                        <tr class="hover:bg-gray-50 transition duration-150 animate-fade-in">
+                            <td class="p-4 text-gray-500">${e.id}</td>
+                            <td class="p-4 font-medium text-gray-800"><i class="fa-solid fa-building text-teal mr-2"></i>${e.nombre}</td>
+                            <td class="p-4 text-center"><span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-bold">${e.total_usuarios}</span></td>
+                            <td class="p-4 text-center"><span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full font-bold">${e.total_documentos}</span></td>
+                            <td class="p-4 text-center">${badgeEstado}</td>
+                            <td class="p-4 text-center space-x-2">
+                                <button onclick="verDetalle(${e.id})" class="text-teal hover:text-teal-700 transition" title="Ver Detalle"><i class="fa-regular fa-eye"></i></button>
+                                <button onclick="abrirEditar(${e.id}, '${e.nombre}')" class="text-blue-500 hover:text-blue-700 transition" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                ${botonEstado}
+                                <button onclick="eliminarEmpresa(${e.id}, '${e.nombre}')" class="text-red-500 hover:text-red-700 transition" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button>
+                            </td>
+                        </tr>
+                    `);
+                });
+            } catch (error) { mostrarToast("Error al cargar empresas", "error"); } 
+            finally { if(loader) loader.classList.add('hidden'); }
+        }
+
+        function abrirModalEmpresa() { 
+            const modal = document.getElementById('modalEmpresa');
+            const contenido = document.getElementById('modalEmpresaContenido');
+            modal.classList.remove('hidden');
+            setTimeout(() => { contenido.classList.remove('scale-95', 'opacity-0'); contenido.classList.add('scale-100', 'opacity-100'); }, 10);
+        }
+        function cerrarModalEmpresa() { 
+            const modal = document.getElementById('modalEmpresa');
+            const contenido = document.getElementById('modalEmpresaContenido');
+            contenido.classList.remove('scale-100', 'opacity-100'); contenido.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); document.getElementById('formEmpresa').reset(); }, 300);
+        }
+
+        document.getElementById('formEmpresa').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+            try {
+                const res = await fetch(`${API_URL}/superadmin/crear-empresa`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    mostrarToast('Empresa creada', 'success');
+                    cerrarModalEmpresa();
+                    cargarEmpresas();
+                    cargarMetricas();
+                } else { const error = await res.json(); mostrarToast(error.error, 'error'); }
+            } catch (error) { mostrarToast("Error de conexión", "error"); }
+        });
+
+        async function verDetalle(id) {
+            try {
+                const res = await fetch(`${API_URL}/superadmin/detalle-empresa/${id}`);
+                const data = await res.json();
+                if (res.ok) {
+                    document.getElementById('detalle-nombre').innerText = data.empresa.nombre;
+                    document.getElementById('detalle-admin').innerText = data.admin_username;
+                    const lista = document.getElementById('detalle-trabajadores');
+                    lista.innerHTML = '';
+                    if (data.trabajadores.length === 0) {
+                        lista.innerHTML = '<li class="text-gray-400 italic">No hay trabajadores aún.</li>';
+                    } else {
+                        data.trabajadores.forEach(t => {
+                            lista.insertAdjacentHTML("beforeend", `<li><i class="fa-solid fa-user text-teal mr-2"></i>${t.nombre} - <span class="text-xs text-gray-400">${t.cargo}</span></li>`);
+                        });
+                    }
+                    const modal = document.getElementById('modalDetalle');
+                    const contenido = document.getElementById('modalDetalleContenido');
+                    modal.classList.remove('hidden');
+                    setTimeout(() => { contenido.classList.remove('scale-95', 'opacity-0'); contenido.classList.add('scale-100', 'opacity-100'); }, 10);
+                }
+            } catch (error) { console.error(error); }
+        }
+        function cerrarModalDetalle() {
+            const modal = document.getElementById('modalDetalle');
+            const contenido = document.getElementById('modalDetalleContenido');
+            contenido.classList.remove('scale-100', 'opacity-100'); contenido.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        function abrirEditar(id, nombre) {
+            document.getElementById('edit-id').value = id;
+            document.getElementById('edit-nombre').value = nombre;
+            document.getElementById('edit-password').value = '';
+            const modal = document.getElementById('modalEditar');
+            const contenido = document.getElementById('modalEditarContenido');
+            modal.classList.remove('hidden');
+            setTimeout(() => { contenido.classList.remove('scale-95', 'opacity-0'); contenido.classList.add('scale-100', 'opacity-100'); }, 10);
+        }
+        function cerrarModalEditar() {
+            const modal = document.getElementById('modalEditar');
+            const contenido = document.getElementById('modalEditarContenido');
+            contenido.classList.remove('scale-100', 'opacity-100'); contenido.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        document.getElementById('formEditar').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const nombre = document.getElementById('edit-nombre').value;
+            const admin_password = document.getElementById('edit-password').value;
+            try {
+                const res = await fetch(`${API_URL}/superadmin/editar-empresa/${id}`, {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre, admin_password })
+                });
+                if (res.ok) {
+                    mostrarToast('Empresa actualizada', 'success');
+                    cerrarModalEditar();
+                    cargarEmpresas();
+                } else { mostrarToast('Error al editar', 'error'); }
+            } catch (error) { mostrarToast("Error de conexión", "error"); }
+        });
+
+        async function cambiarEstado(id, nuevoEstado) {
+            const accion = nuevoEstado === 'Suspendida' ? 'suspender' : 'activar';
+            if(confirm(`¿Estás seguro de ${accion} esta empresa?`)) {
+                try {
+                    const res = await fetch(`${API_URL}/superadmin/cambiar-estado/${id}`, {
+                        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ estado: nuevoEstado })
+                    });
+                    if (res.ok) {
+                        mostrarToast(`Empresa ${nuevoEstado}`, 'success');
+                        cargarEmpresas();
+                    }
+                } catch (error) { mostrarToast("Error al cambiar estado", "error"); }
+            }
+        }
+
+        async function eliminarEmpresa(id, nombre) {
+            if(confirm(`¡CUIDADO! ¿Estás seguro de eliminar la empresa "${nombre}"?\n\nSe borrarán TODOS sus usuarios, trabajadores y documentos de forma permanente.`)) {
+                try {
+                    await fetch(`${API_URL}/superadmin/eliminar-empresa/${id}`, { method: 'DELETE' });
+                    mostrarToast('Empresa eliminada', 'success');
+                    cargarEmpresas();
+                    cargarMetricas();
+                } catch (error) { mostrarToast("Error al eliminar", "error"); }
+            }
+        }
+
+        function cerrarSesion() { sessionStorage.removeItem('minerhToken'); localStorage.clear(); window.location.href = 'login.html'; }
+        document.addEventListener('DOMContentLoaded', () => { cargarMetricas(); cargarEmpresas(); });
+    </script>
+</body>
+</html>

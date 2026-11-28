@@ -1,0 +1,186 @@
+/* =========================================
+   MINERH 360 - ESTILOS GLOBALES Y FLUIDOS
+   ========================================= */
+
+:root {
+    --bg-body: #f9fafb;
+    --bg-card: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --border-color: #e5e7eb;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+body.dark-mode {
+    --bg-body: #0f172a; /* Azul muy oscuro */
+    --bg-card: #1e293b;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+}
+
+
+
+body {
+    background-color: var(--bg-body) !important;
+    color: var(--text-main) !important;
+    transition: background-color 120ms ease, color 120ms ease;
+    overflow-x: hidden;
+}
+
+/* --- MODO OSCURO GENERAL --- */
+body.dark-mode .bg-white, 
+body.dark-mode .bg-gray-50, 
+body.dark-mode .bg-gray-100 {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+
+body.dark-mode .text-gray-800, 
+body.dark-mode .text-gray-700, 
+body.dark-mode .text-gray-600 {
+    color: var(--text-main) !important;
+}
+
+body.dark-mode .text-gray-500 {
+    color: var(--text-muted) !important;
+}
+
+body.dark-mode .border-gray-200, 
+body.dark-mode .border-gray-300 {
+    border-color: var(--border-color) !important;
+}
+
+body.dark-mode input, body.dark-mode select {
+    background-color: #0f172a !important;
+    color: white !important;
+    border-color: #334155 !important;
+}
+
+/* --- ARREGLO DE TARJETAS EN MODO OSCURO (Lo que pediste) --- */
+/* En lugar de fondos pastel, usamos fondos transparentes con un borde de color */
+body.dark-mode .bg-blue-50, 
+body.dark-mode .bg-green-50, 
+body.dark-mode .bg-yellow-50, 
+body.dark-mode .bg-red-50 {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark-mode .bg-blue-50 i { color: #60a5fa !important; }
+body.dark-mode .bg-green-50 i { color: #34d399 !important; }
+body.dark-mode .bg-yellow-50 i { color: #fbbf24 !important; }
+body.dark-mode .bg-red-50 i { color: #f87171 !important; }
+
+/* Fondo animado en modo oscuro */
+body.dark-mode {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    background-size: 200% 200%;
+    animation: none;
+}
+@keyframes bgShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* --- SCROLLBAR --- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #00a896; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #008f7f; }
+
+/* --- EFECTO CRISTAL (GLASSMORPHISM) --- */
+.glass {
+    background: var(--bg-card);
+    backdrop-filter: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    transition: box-shadow 120ms ease;
+}
+body.dark-mode .glass {
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.glass:hover {
+    transform: none;
+    box-shadow: 0 4px 12px rgba(0, 168, 150, 0.15);
+}
+
+/* --- BOTÓN ANIMADO --- */
+.btn-animated {
+    background: linear-gradient(45deg, #00a896, #00d2b4, #00a896);
+    background-size: 200% 200%;
+    animation: none;
+    color: white;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
+}
+.btn-animated:hover {
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: 0 10px 20px -5px rgba(0, 168, 150, 0.6);
+}
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* --- ANIMACIÓN DE ENTRADA ESCALONADA (STAGGERED) --- */
+@keyframes slideUpFade {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-stagger {
+    animation: slideUpFade 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    opacity: 0;
+}
+
+/* --- TOOLTIPS --- */
+[data-tooltip] { position: relative; cursor: pointer; }
+[data-tooltip]:before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background-color: #0b1f3a;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 100ms ease, transform 100ms ease;
+    z-index: 100;
+    pointer-events: none;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+[data-tooltip]:hover:before {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* --- TRANSICIONES DE FILAS --- */
+tr {
+    transition: background-color 100ms ease;
+}
+tr:hover {
+    box-shadow: inset 3px 0 #00a896;
+    background-color: rgba(0, 168, 150, 0.05) !important;
+}
+body.dark-mode tr:hover {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* --- BARRA DE PROGRESO PARA TOASTS --- */
+@keyframes toastProgress {
+    from { width: 100%; }
+    to { width: 0%; }
+}
+.animate-stagger { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; } }

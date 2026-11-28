@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineRH 360 - Configuración</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script>
+        if (!localStorage.getItem('usuarioLogueado')) window.location.href = 'login.html';
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('modoOscuro') === 'true') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('toggle-dark').checked = true;
+            }
+        });
+        function toggleDarkMode() {
+            const isChecked = document.getElementById('toggle-dark').checked;
+            document.body.classList.toggle('dark-mode', isChecked);
+            localStorage.setItem('modoOscuro', isChecked);
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-sidebar { background-color: #0b1f3a; }
+        .bg-topbar { background-color: #0d2a4d; }
+        .text-teal { color: #00a896; }
+        .bg-teal { background-color: #00a896; }
+    </style>
+<script src="js/session.js"></script></head>
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+    <aside class="w-64 bg-sidebar text-white flex flex-col hidden md:flex">
+        <div class="h-16 flex items-center px-6 border-b border-gray-700">
+            <i class="fa-solid fa-snowflake text-2xl mr-3 text-teal"></i>
+            <span class="font-bold text-lg tracking-wide" id="nombre-empresa-sidebar">Cargando...</span>
+        </div>
+        <nav class="flex-1 py-4">
+            <a href="inicio.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-house w-6"></i> Inicio</a>
+            <a href="trabajadores.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-users w-6"></i> Personal de Faena</a>
+            <a href="index.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-regular fa-folder-open w-6"></i> Documentos</a>
+            <a href="vehiculos.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-solid fa-truck w-6"></i> Vehículos</a>
+            <a href="alertas.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-200"><i class="fa-regular fa-bell w-6"></i> Alertas</a>
+            <a href="configuracion.html" class="flex items-center px-6 py-3 bg-teal text-white font-medium shadow-inner"><i class="fa-solid fa-gear w-6"></i> Configuración</a>
+        <a href="enterprise.html" class="flex items-center px-6 py-3 text-gray-300 hover:text-white">Centro operacional</a></nav>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-topbar text-white flex items-center justify-between px-6 shadow-md z-10">
+            <div class="flex items-center">
+                <i class="fa-solid fa-mountain text-3xl text-teal mr-3"></i>
+                <h1 class="text-2xl font-bold mr-4">MineRH 360</h1>
+                <span class="text-gray-300 text-sm hidden lg:block">Configuración</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div onclick="cerrarSesion()" class="flex items-center border border-gray-600 rounded-full pl-1 pr-3 py-1 cursor-pointer hover:bg-gray-800 transition">
+                    <div id="contenedor-foto" class="bg-teal h-8 w-8 rounded-full flex items-center justify-center font-bold mr-2 uppercase overflow-hidden border border-gray-500">
+                        <img id="foto-usuario" src="" class="w-full h-full object-cover hidden">
+                        <span id="inicial-usuario">U</span>
+                    </div>
+                    <span class="text-sm" id="nombre-usuario">Cargando...</span>
+                    <i class="fa-solid fa-power-off text-xs ml-2 text-red-400"></i>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Configuración</h2>
+                <p class="text-gray-500 text-sm">Administra tu cuenta y preferencias del sistema.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass rounded-lg p-6">
+                    <h4 class="font-bold text-gray-800 mb-4 border-b pb-2">Preferencias Visuales</h4>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-700">Modo Oscuro</p>
+                            <p class="text-xs text-gray-500">Activa el tema oscuro en toda la plataforma.</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-dark" class="sr-only peer" onchange="toggleDarkMode()">
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="glass rounded-lg p-6">
+                    <h4 class="font-bold text-gray-800 mb-4 border-b pb-2">Mi Perfil</h4>
+                    <div class="flex items-center mb-4">
+                        <div class="bg-teal text-white h-16 w-16 rounded-full flex items-center justify-center text-2xl font-bold mr-4 uppercase overflow-hidden" id="avatar-grande">
+                            <img id="foto-grande" src="" class="w-full h-full object-cover hidden">
+                            <span id="inicial-grande">U</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800" id="perfil-username">Cargando...</h3>
+                            <p class="text-gray-500 text-sm">Empresa: <span id="perfil-empresa" class="font-medium text-teal">Cargando...</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        const usuarioActivo = localStorage.getItem('usuarioLogueado');
+        const nombreRealActivo = localStorage.getItem('nombreRealUsuario') || usuarioActivo;
+        const empresaNombre = localStorage.getItem('empresaNombre');
+        const fotoUsuario = localStorage.getItem('fotoUsuario');
+
+        if(empresaNombre) {
+            document.getElementById('nombre-empresa-sidebar').innerText = empresaNombre;
+            document.getElementById('perfil-empresa').innerText = empresaNombre;
+        }
+        
+        if(usuarioActivo) {
+            document.getElementById('nombre-usuario').innerText = nombreRealActivo;
+            document.getElementById('perfil-username').innerText = nombreRealActivo;
+            
+            if(fotoUsuario && fotoUsuario !== 'null' && fotoUsuario !== '') {
+                document.getElementById('foto-usuario').src = `${API_URL}/ver/${fotoUsuario}`;
+                document.getElementById('foto-usuario').classList.remove('hidden');
+                document.getElementById('inicial-usuario').classList.add('hidden');
+                
+                document.getElementById('foto-grande').src = `${API_URL}/ver/${fotoUsuario}`;
+                document.getElementById('foto-grande').classList.remove('hidden');
+                document.getElementById('inicial-grande').classList.add('hidden');
+            } else {
+                document.getElementById('inicial-usuario').innerText = nombreRealActivo.charAt(0).toUpperCase();
+                document.getElementById('inicial-grande').innerText = nombreRealActivo.charAt(0).toUpperCase();
+            }
+        }
+
+        function cerrarSesion() { localStorage.clear(); window.location.href = 'login.html'; }
+    </script>
+</body>
+</html>
