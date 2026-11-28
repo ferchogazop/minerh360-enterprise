@@ -292,7 +292,7 @@ async function abrirModalPdf(nombreArchivo) {
     try {
         // Si el archivo viene de R2 (empieza con http), PDF.js lo carga directo.
         // Si es local, usa la ruta /api/ver/
-        const url = nombreArchivo.startsWith('http') ? nombreArchivo : `${API_URL}/ver/${nombreArchivo}`;
+        const url = `${API_URL}/ver/${encodeURIComponent(nombreArchivo)}`;
         const loadingTask = pdfjsLib.getDocument({url, httpHeaders: authHeaders()});
         pdfDoc = await loadingTask.promise;
         const page = await pdfDoc.getPage(1);
@@ -320,12 +320,10 @@ function cerrarModalPdf() {
 }
 
 function descargarDesdeVisor() { 
-    if(nombreArchivoActual.startsWith('http')) window.open(nombreArchivoActual, '_blank');
-    else downloadPrivate(`${API_URL}/descargar/${nombreArchivoActual}`); 
+    downloadPrivate(`${API_URL}/descargar/${encodeURIComponent(nombreArchivoActual)}`); 
 }
 function descargarDocumento(nombre) { 
-    if(nombre.startsWith('http')) window.open(nombre, '_blank');
-    else downloadPrivate(`${API_URL}/descargar/${nombre}`); 
+    downloadPrivate(`${API_URL}/descargar/${encodeURIComponent(nombre)}`); 
 }
 
 async function eliminarDocumento(id) {
@@ -375,4 +373,10 @@ document.addEventListener('DOMContentLoaded', () => {
         cargarDocumentos();
         cargarSelectTrabajadores(); 
     }
+});
+document.getElementById('formSubir')?.addEventListener('submit', async e=>{
+ e.preventDefault(); const form=e.target, data=new FormData(form), files=data.getAll('archivo'), btn=e.submitter;
+ if(btn)btn.disabled=true; let count=0;
+ try { for(const file of files){const fd=new FormData(form);fd.set('archivo',file);fd.set('empresa_id',empresaId);const res=await fetch(`${API_URL}/subir`,{method:'POST',body:fd});if(!res.ok){const err=await res.json().catch(()=>({}));throw Error(err.error||'Error de subida');}count++;} mostrarToast(`${count} documentos registrados`,'success');cerrarModal(); }
+ catch(err){mostrarToast(`${count} registrados. ${err.message}`,'error');} finally{if(btn)btn.disabled=false;cargarDocumentos();cargarEstadisticas();}
 });

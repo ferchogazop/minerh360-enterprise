@@ -200,7 +200,7 @@
             XLSX.writeFile(wb, `Reporte_${empresaNombre}_${new Date().toLocaleDateString()}.xlsx`);
         }
 
-        function cerrarSesion() { sessionStorage.removeItem('minerhToken'); localStorage.clear(); window.location.href = 'login.html'; }
+        function cerrarSesion() { closeMineSession(); }
         document.addEventListener('DOMContentLoaded', cargarReportes);
     </script>
 </body>

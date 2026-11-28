@@ -6,3 +6,4 @@ psycopg2-binary
 pandas
 openpyxl
 boto3
+reportlab

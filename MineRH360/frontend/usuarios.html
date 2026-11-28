@@ -246,7 +246,7 @@
             }
         }
 
-        function cerrarSesion() { sessionStorage.removeItem('minerhToken'); localStorage.clear(); window.location.href = 'login.html'; }
+        function cerrarSesion() { closeMineSession(); }
         document.addEventListener('DOMContentLoaded', cargarUsuarios);
     </script>
 </body>

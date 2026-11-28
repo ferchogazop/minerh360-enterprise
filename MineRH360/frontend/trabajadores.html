@@ -334,7 +334,7 @@
                 trabajadores.forEach(t => {
                     const botonEliminar = rolUsuario === 'Admin' ? `<button onclick="eliminarTrabajador(${t.id})" class="text-red-500 hover:text-red-700 transition transform hover:scale-110" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button>` : '';
                     const botonAcreditacion = `<button onclick="verAcreditacion('${t.rut}', '${t.nombre}')" class="text-blue-500 hover:text-blue-700 transition transform hover:scale-110" title="Ver Acreditación"><i class="fa-solid fa-clipboard-check"></i></button>`;
-                    const avatar = t.foto_url ? `<img src="${API_URL}/ver/${t.foto_url}" class="w-10 h-10 rounded-full object-cover border border-gray-200 mr-3">` : `<div class="w-10 h-10 rounded-full bg-teal text-white flex items-center justify-center font-bold mr-3 uppercase">${t.nombre.charAt(0)}</div>`;
+                    const avatar = t.foto_url ? `<img data-private-photo="${encodeURIComponent(t.foto_url)}" class="w-10 h-10 rounded-full object-cover border border-gray-200 mr-3">` : `<div class="w-10 h-10 rounded-full bg-teal text-white flex items-center justify-center font-bold mr-3 uppercase">${t.nombre.charAt(0)}</div>`;
                     
                     let colorCat = 'bg-gray-100 text-gray-700';
                     if(t.categoria === 'Supervisor' || t.categoria === 'Capataz') colorCat = 'bg-purple-100 text-purple-700';
@@ -478,7 +478,7 @@
             loader.classList.add('flex');
 
             try {
-                const loadingTask = pdfjsLib.getDocument({url:`${API_URL}/ver/${nombreArchivo}`, httpHeaders:authHeaders()});
+                const loadingTask = pdfjsLib.getDocument({url:`${API_URL}/ver/${encodeURIComponent(nombreArchivo)}`, httpHeaders:authHeaders()});
                 pdfDoc = await loadingTask.promise;
                 const page = await pdfDoc.getPage(1);
                 const viewport = page.getViewport({ scale: 1.5 });
@@ -507,10 +507,10 @@
         }
 
         function descargarDesdeVisor() {
-            downloadPrivate(`${API_URL}/descargar/${nombreArchivoActual}`);
+            downloadPrivate(`${API_URL}/descargar/${encodeURIComponent(nombreArchivoActual)}`);
         }
 
-        function cerrarSesion() { sessionStorage.removeItem('minerhToken'); localStorage.clear(); window.location.href = 'login.html'; }
+        function cerrarSesion() { closeMineSession(); }
         document.addEventListener('DOMContentLoaded', cargarTrabajadores);
     </script>
 </body>

@@ -12,6 +12,9 @@ import random
 import string
 import pandas as pd
 import io
+import mimetypes
+from urllib.parse import urlsplit, unquote
+from botocore.exceptions import ClientError
 import boto3
 from botocore.client import Config
 
@@ -64,6 +67,7 @@ def init_db_tables():
             cur.execute('CREATE TABLE IF NOT EXISTS documentos_vehiculos (id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, vehiculo_patente TEXT NOT NULL, nombre TEXT NOT NULL, tipo TEXT NOT NULL, fecha_emision TEXT NOT NULL, fecha_vencimiento TEXT NOT NULL, estado TEXT NOT NULL)')
             cur.execute('CREATE TABLE IF NOT EXISTS usuarios (id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, username TEXT UNIQUE NOT NULL, nombre_real TEXT, password TEXT NOT NULL, rol TEXT DEFAULT \'Admin\', reset_token TEXT, token_expiracion TEXT)')
             
+            cur.execute("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0")
     finally:
         conn.close()
 
@@ -100,15 +104,16 @@ def authorize_api():
     try:
         token = request.headers.get('Authorization', '')
         if not token.startswith('Bearer '): raise BadSignature('missing')
-        uid = session_serializer().loads(token[7:], max_age=28800)['uid']
+        payload = session_serializer().loads(token[7:], max_age=28800)
+        uid = payload['uid']
     except (BadSignature, KeyError, RuntimeError): return jsonify({'error': 'Sesión inválida'}), 401
     conn = get_db_connection()
     try:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            cur.execute("SELECT u.id, u.empresa_id, u.rol FROM usuarios u JOIN empresas e ON e.id=u.empresa_id WHERE u.id = %s AND e.estado = 'Activa'", (uid,))
+            cur.execute("SELECT u.id, u.empresa_id, u.rol, u.session_version FROM usuarios u JOIN empresas e ON e.id=u.empresa_id WHERE u.id = %s AND e.estado = 'Activa'", (uid,))
             g.user = cur.fetchone()
     finally: conn.close()
-    if not g.user: return jsonify({'error': 'Sesión inválida'}), 401
+    if not g.user or g.user['session_version'] != payload.get('sv',0): return jsonify({'error': 'Sesión inválida'}), 401
     body = request.get_json(silent=True) if request.is_json else request.form
     if body is None: body = {}
     if request.is_json and not isinstance(body, dict): return jsonify(error="Formato inválido"), 400
@@ -116,12 +121,12 @@ def authorize_api():
         if 'empresa_id' in source and str(source['empresa_id']) != str(g.user['empresa_id']):
             return jsonify({'error': 'Empresa no autorizada'}), 403
     if request.path.startswith('/api/superadmin/') and g.user['rol'] != 'SuperAdmin': return jsonify({'error': 'Sin permiso'}), 403
-    if (request.method == 'DELETE' or request.path.startswith('/api/usuarios')) and g.user['rol'] not in ('Admin', 'SuperAdmin'): return jsonify({'error': 'Sin permiso'}), 403
+    if request.path not in ('/api/full/password','/api/full/logout') and (request.method in ('POST','PUT','PATCH','DELETE') or request.path.startswith('/api/usuarios')) and g.user['rol'] not in ('Admin', 'SuperAdmin'): return jsonify({'error': 'Sin permiso'}), 403
     if request.endpoint == 'crear_usuario' and body.get('rol', 'Analista') not in ('Admin', 'Analista'): return jsonify({'error': 'Rol inválido'}), 400
 
 @app.route('/')
 def root():
-    return jsonify({'status': 'ok', 'service': 'MineRH 360'})
+    return send_from_directory(os.path.join(os.path.dirname(__file__),'../frontend'),'login.html')
 
 @app.route('/api/health')
 def health():
@@ -132,7 +137,7 @@ def health():
                 cur.execute('SELECT 1')
         finally:
             conn.close()
-        return jsonify({'status': 'ok', 'database': 'connected'})
+        return jsonify({'status': 'ok', 'database': 'connected', 'version': '3.0-candidate'})
     except Exception:
         app.logger.exception("Error de conexión PostgreSQL")
         return jsonify({'status': 'error', 'database': 'unavailable'}), 503
@@ -144,7 +149,7 @@ def subir_a_r2(archivo, nombre_archivo):
     nombre_archivo = uuid.uuid4().hex + '_' + nombre_archivo
     if s3_client:
         try:
-            s3_client.upload_fileobj(archivo, R2_BUCKET_NAME, nombre_archivo)
+            s3_client.upload_fileobj(archivo, R2_BUCKET_NAME, nombre_archivo, ExtraArgs={'ContentType': mimetypes.guess_type(nombre_archivo)[0] or 'application/octet-stream'})
             return nombre_archivo
         except Exception as e:
             print(f"Error subiendo a R2: {e}")
@@ -209,35 +214,48 @@ def obtener_documentos():
     docs = cur.fetchall(); cur.close(); conn.close()
     return jsonify({'items': docs, 'total': total, 'page': page, 'limit': limit})
 
+def registrar_documento(vehiculo=False):
+    eid = g.user['empresa_id']
+    f = request.form
+    titular = f.get('patente' if vehiculo else 'trabajador', '').strip()
+    tipo = f.get('tipo','').strip()
+    responsable = f.get('responsable','').strip()
+    archivo = request.files.get('archivo')
+    if not titular or not tipo or (not vehiculo and not responsable) or not archivo or not archivo.filename:
+        return jsonify(error='Completa los campos obligatorios'),400
+    try:
+        emision = datetime.strptime(f.get('fecha_emision',''), '%Y-%m-%d').date()
+        vence = datetime.strptime(f.get('fecha_vencimiento',''), '%Y-%m-%d').date()
+        if vence < emision: raise ValueError()
+    except ValueError: return jsonify(error='Fechas inválidas'),400
+    filename = secure_filename(archivo.filename)
+    if not filename.lower().endswith('.pdf') or archivo.stream.read(5) != b'%PDF-':
+        return jsonify(error='Selecciona un PDF válido'),400
+    archivo.stream.seek(0)
+    dias = (vence-datetime.now().date()).days
+    estado = 'Vencido' if dias<0 else 'Por vencer' if dias<=30 else 'Vigente'
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cur:
+            tabla,campo = ('vehiculos','patente') if vehiculo else ('trabajadores','rut')
+            clave = titular if vehiculo else titular.split(' - ',1)[0]
+            cur.execute(f'SELECT 1 FROM {tabla} WHERE empresa_id=%s AND {campo}=%s',(eid,clave))
+            if not cur.fetchone(): return jsonify(error='Titular no encontrado'),404
+            key = subir_a_r2(archivo,filename)
+            if not key: return jsonify(error='No se pudo guardar el archivo'),502
+            if vehiculo:
+                cur.execute('INSERT INTO documentos_vehiculos (empresa_id,vehiculo_patente,nombre,tipo,fecha_emision,fecha_vencimiento,estado) VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id',(eid,titular,key,tipo,emision.isoformat(),vence.isoformat(),estado))
+            else:
+                cur.execute('INSERT INTO documentos (empresa_id,trabajador,nombre,tipo,fecha_emision,fecha_vencimiento,estado,responsable) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id',(eid,titular,key,tipo,emision.isoformat(),vence.isoformat(),estado,responsable))
+            return jsonify(mensaje='Documento registrado',id=cur.fetchone()[0]),201
+    except Exception:
+        app.logger.exception('Error registrando documento; revisar posible archivo huérfano')
+        return jsonify(error='No se pudo registrar el documento'),500
+    finally: conn.close()
+
 @app.route('/api/subir', methods=['POST'])
 def subir_documento():
-    empresa_id = request.form.get('empresa_id')
-    trabajador = request.form.get('trabajador')
-    tipo = request.form.get('tipo')
-    fecha_emision = request.form.get('fecha_emision')
-    fecha_vencimiento = request.form.get('fecha_vencimiento')
-    responsable = request.form.get('responsable')
-    
-    archivo = request.files.get('archivo')
-    if not archivo or archivo.filename == '': return jsonify({'error': 'No se seleccionó archivo'}), 400
-
-    try:
-        fecha_venc = datetime.strptime(fecha_vencimiento, '%Y-%m-%d').date()
-        dias = (fecha_venc - datetime.now().date()).days
-        estado_calculado = 'Vencido' if dias < 0 else ('Por vencer' if dias <= 30 else 'Vigente')
-    except:
-        estado_calculado = 'Vigente'
-
-    filename = secure_filename(archivo.filename)
-    url_o_nombre = subir_a_r2(archivo, filename)
-    if not url_o_nombre: return jsonify({'error': 'Error al guardar el archivo'}), 500
-
-    conn = get_db_connection()
-    cur = conn.cursor()
-    cur.execute('INSERT INTO documentos (empresa_id, nombre, trabajador, tipo, fecha_emision, fecha_vencimiento, estado, responsable) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)', 
-                 (empresa_id, url_o_nombre, trabajador, tipo, fecha_emision, fecha_vencimiento, estado_calculado, responsable))
-    cur.close(); conn.close()
-    return jsonify({'mensaje': 'Documento subido'}), 201
+    return registrar_documento()
 
 # --- TRABAJADORES ---
 @app.route('/api/trabajadores', methods=['GET'])
@@ -334,31 +352,7 @@ def obtener_docs_vehiculos():
 
 @app.route('/api/subir-vehiculo', methods=['POST'])
 def subir_documento_vehiculo():
-    empresa_id = request.form.get('empresa_id')
-    patente = request.form.get('patente')
-    tipo = request.form.get('tipo')
-    fecha_emision = request.form.get('fecha_emision')
-    fecha_vencimiento = request.form.get('fecha_vencimiento')
-    
-    archivo = request.files.get('archivo')
-    if not archivo or archivo.filename == '': return jsonify({'error': 'No se seleccionó archivo'}), 400
-
-    try:
-        fecha_venc = datetime.strptime(fecha_vencimiento, '%Y-%m-%d').date()
-        dias = (fecha_venc - datetime.now().date()).days
-        estado_calculado = 'Vencido' if dias < 0 else ('Por vencer' if dias <= 30 else 'Vigente')
-    except:
-        estado_calculado = 'Vigente'
-
-    filename = secure_filename(f"vehiculo_{patente}_{archivo.filename}")
-    url_o_nombre = subir_a_r2(archivo, filename)
-
-    conn = get_db_connection()
-    cur = conn.cursor()
-    cur.execute('INSERT INTO documentos_vehiculos (empresa_id, vehiculo_patente, nombre, tipo, fecha_emision, fecha_vencimiento, estado) VALUES (%s, %s, %s, %s, %s, %s, %s)', 
-                 (empresa_id, patente, url_o_nombre, tipo, fecha_emision, fecha_vencimiento, estado_calculado))
-    cur.close(); conn.close()
-    return jsonify({'mensaje': 'Documento de vehículo subido'}), 201
+    return registrar_documento(True)
 
 @app.route('/api/eliminar-doc-vehiculo/<int:id>', methods=['DELETE'])
 def eliminar_doc_vehiculo(id):
@@ -511,9 +505,9 @@ def consultar_acreditacion(empresa_id, identificador=None, vehiculo=False):
             cur.execute(sql, params)
             registros = cur.fetchall()
             if vehiculo:
-                cur.execute('SELECT vehiculo_patente AS titular, tipo FROM documentos_vehiculos WHERE empresa_id = %s', (empresa_id,))
+                cur.execute("SELECT vehiculo_patente AS titular, tipo FROM documentos_vehiculos WHERE empresa_id = %s AND estado IN ('Vigente','Por vencer') AND fecha_vencimiento >= CURRENT_DATE::text", (empresa_id,))
             else:
-                cur.execute('SELECT trabajador AS titular, tipo FROM documentos WHERE empresa_id = %s', (empresa_id,))
+                cur.execute("SELECT trabajador AS titular, tipo FROM documentos WHERE empresa_id = %s AND estado IN ('Vigente','Por vencer') AND fecha_vencimiento >= CURRENT_DATE::text", (empresa_id,))
             docs = cur.fetchall()
             tipos_por_titular = {}
             for d in docs:
@@ -591,31 +585,48 @@ def crear_usuario():
 @app.route('/api/login', methods=['POST'])
 def login():
     data = request.get_json(silent=True) or {}
+    if not isinstance(data,dict): return jsonify(error='Formato inválido'),400
     if not isinstance(data.get('username'), str) or not isinstance(data.get('password'), str): return jsonify(error='Credenciales inválidas'),400
     conn = get_db_connection(); cur = conn.cursor(cursor_factory=RealDictCursor)
     cur.execute("SELECT u.*, e.nombre as empresa_nombre FROM usuarios u JOIN empresas e ON u.empresa_id = e.id WHERE u.username = %s AND e.estado = 'Activa'", (data.get('username'),))
     user = cur.fetchone(); cur.close(); conn.close()
     if user and check_password_hash(user['password'], data.get('password')):
-        return jsonify({'token': session_serializer().dumps({'uid': user['id']}), 'usuario': user['username'], 'nombre_real': user['nombre_real'], 'rol': user['rol'], 'empresa_id': user['empresa_id'], 'empresa_nombre': user['empresa_nombre']}), 200
+        return jsonify({'token': session_serializer().dumps({'uid': user['id'], 'sv': user['session_version']}), 'usuario': user['username'], 'nombre_real': user['nombre_real'], 'rol': user['rol'], 'empresa_id': user['empresa_id'], 'empresa_nombre': user['empresa_nombre']}), 200
     return jsonify({'error': 'Credenciales incorrectas'}), 401
 
 # --- VER/DESCARGAR (Soporta R2 y Local) ---
 @app.route('/api/ver/<path:filename>')
 @app.route('/api/descargar/<path:filename>')
 def archivo_privado(filename):
-    if filename != secure_filename(filename): return jsonify({'error':'Archivo inválido'}), 400
     conn = get_db_connection()
     try:
         with conn.cursor() as cur:
             cur.execute("SELECT 1 FROM documentos WHERE empresa_id=%s AND nombre=%s UNION ALL SELECT 1 FROM documentos_vehiculos WHERE empresa_id=%s AND nombre=%s UNION ALL SELECT 1 FROM trabajadores WHERE empresa_id=%s AND foto_url=%s LIMIT 1", (g.user['empresa_id'],filename)*3)
-            if not cur.fetchone(): return jsonify({'error':'Archivo no encontrado'}),404
+            if not cur.fetchone(): return jsonify(error='Archivo no encontrado'),404
     finally: conn.close()
+    key = filename
+    if filename.startswith(('https://','http://')):
+        u = urlsplit(filename)
+        key = unquote(u.path.lstrip('/'))
+        if R2_BUCKET_NAME and key.startswith(R2_BUCKET_NAME+'/'): key=key[len(R2_BUCKET_NAME)+1:]
+    if not key or any(part in ('', '.', '..') for part in key.split('/')) or '\\' in key or any(ord(ch)<32 for ch in key): return jsonify(error='Referencia de archivo inválida'),400
     attachment = request.path.startswith('/api/descargar/')
-    if s3_client:
-        from flask import redirect
-        obj = s3_client.get_object(Bucket=R2_BUCKET_NAME, Key=filename)
-        return send_file(io.BytesIO(obj['Body'].read()), download_name=filename, as_attachment=attachment)
-    return send_from_directory(app.config['UPLOAD_FOLDER'], filename, as_attachment=attachment)
+    try:
+        if s3_client:
+            obj = s3_client.get_object(Bucket=R2_BUCKET_NAME, Key=key)
+            with obj['Body'] as body:
+                data = body.read(20*1024*1024+1)
+            if len(data)>20*1024*1024: return jsonify(error='Archivo demasiado grande'),413
+            if not data: return jsonify(error='Archivo vacío'),422
+            response = send_file(io.BytesIO(data), download_name=key, mimetype=mimetypes.guess_type(key)[0] or 'application/octet-stream', as_attachment=attachment)
+        else:
+            response = send_from_directory(app.config['UPLOAD_FOLDER'], key, as_attachment=attachment)
+        response.headers['Cache-Control']='private, no-store'
+        response.headers['X-Content-Type-Options']='nosniff'
+        return response
+    except ClientError as e:
+        app.logger.warning('R2 error: %s',e.response.get('Error',{}).get('Code'))
+        return jsonify(error='Archivo no disponible en R2'),404 if e.response.get('Error',{}).get('Code') in ('NoSuchKey','404') else 502
 
 @app.route('/api/eliminar/<int:id>', methods=['DELETE'])
 def eliminar_documento(id):

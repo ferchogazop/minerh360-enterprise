@@ -8,6 +8,9 @@ from pathlib import Path
 import pandas as pd
 
 MODULES = {
+ 'inventario': ('codigo','nombre','unidad','cantidad','estado'),
+ 'entregas': ('trabajador','codigo','cantidad','fecha','tipo','estado'),
+ 'riesgos': ('faena','actividad','peligro','nivel','control','responsable','estado'),
  'faenas': ('nombre','mandante','contrato','estado','ubicacion','responsable'),
  'contratos': ('nombre','faena','mandante','fecha_inicio','fecha_fin','estado'),
  'turnos': ('trabajador','faena','fecha','jornada','estado'),
@@ -16,6 +19,10 @@ MODULES = {
  'seguridad': ('trabajador','fecha','tipo','estado','observacion'),
  'requisitos': ('faena','cargo','documento','estado'),
  'salud': ('trabajador','tipo','fecha','fecha_fin','estado'),
+ 'acreditaciones': ('trabajador','faena','fecha','fecha_fin','estado','observacion'),
+ 'incidentes': ('faena','fecha','tipo','responsable','estado','observacion'),
+ 'capacitaciones': ('trabajador','tipo','fecha','fecha_fin','estado'),
+ 'acciones': ('faena','responsable','fecha_fin','estado','observacion'),
  'inspecciones': ('faena','fecha','responsable','estado','observacion'),
 }
 OPTIONAL={'ubicacion','responsable','kilometraje','observacion','salida'}
@@ -32,10 +39,11 @@ def validate(modulo, body):
         if v and k in ('entrada','salida'):
             from datetime import time
             time.fromisoformat(v)
+        if v and k=='cantidad' and (not v.isdigit() or not 0<=int(v)<=1000000): raise ValueError('Cantidad inválida')
         if v and k=='kilometraje' and (not v.isdigit() or int(v)>100000000): raise ValueError('Kilometraje inválido')
         data[k]=v
     if data.get('fecha_inicio') and data.get('fecha_fin') and data['fecha_fin']<data['fecha_inicio']: raise ValueError('Fechas fuera de orden')
-    if modulo=='salud' and data['fecha_fin']<data['fecha']: raise ValueError('Fechas fuera de orden')
+    if data.get('fecha_fin') and data.get('fecha') and data['fecha_fin']<data['fecha']: raise ValueError('Fechas fuera de orden')
     return data
 
 def register(app, connect, init):
@@ -80,6 +88,7 @@ def register(app, connect, init):
         with db() as c:
             if request.method=='POST':
                 if not admin(): return jsonify(error='Sin permiso'),403
+                if modulo=='entregas': return jsonify(error='Usa herramientas integradas para movimientos'),400
                 try: data=validate(modulo,request.get_json(silent=True))
                 except ValueError as e: return jsonify(error=str(e)),400
                 c.execute('INSERT INTO operaciones(empresa_id,modulo,datos) VALUES (%s,%s,%s) RETURNING id',(eid,modulo,Json(data)))
@@ -95,6 +104,7 @@ def register(app, connect, init):
     def modificar(modulo,id):
         if modulo not in MODULES: return jsonify(error='Módulo inválido'),404
         if not admin(): return jsonify(error='Sin permiso'),403
+        if modulo=='entregas': return jsonify(error='Historial de movimientos no editable'),400
         with db() as c:
             args=(g.user['empresa_id'],modulo,id)
             if request.method=='PUT':
@@ -114,6 +124,15 @@ def register(app, connect, init):
             c.execute('SELECT modulo,count(*) AS n FROM operaciones WHERE empresa_id=%s GROUP BY modulo',(eid,)); result['operaciones']=c.fetchall()
             c.execute('SELECT estado,count(*) AS n FROM documentos WHERE empresa_id=%s GROUP BY estado',(eid,)); result['estados']=c.fetchall()
             return jsonify(result)
+    @app.route('/api/enterprise/indicadores')
+    def indicadores():
+        eid=g.user['empresa_id']
+        with db() as c:
+            c.execute("SELECT modulo, COALESCE(datos->>'estado','Sin estado') AS estado, count(*) AS total FROM operaciones WHERE empresa_id=%s GROUP BY 1,2 ORDER BY 1,2",(eid,))
+            estados=c.fetchall()
+            c.execute("SELECT modulo, datos->>'fecha_fin' AS vencimiento, datos FROM operaciones WHERE empresa_id=%s AND datos->>'fecha_fin' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AND datos->>'fecha_fin' <= %s ORDER BY 2 LIMIT 100",(eid,(date.today()+timedelta(days=30)).isoformat()))
+            return jsonify(estados=estados,vencimientos=c.fetchall())
+
     @app.route('/api/enterprise/auditoria')
     def auditoria():
         if not admin(): return jsonify(error='Sin permiso'),403
@@ -139,9 +158,11 @@ def register(app, connect, init):
             for i in range(1,min(n,150)+1):
                 p=f'DEMO{i:04d}'; c.execute('INSERT INTO vehiculos(empresa_id,patente,marca,modelo) SELECT %s,%s,%s,%s WHERE NOT EXISTS(SELECT 1 FROM vehiculos WHERE empresa_id=%s AND patente=%s)',(eid,p,'Demo','Ficticio',eid,p))
             for i in range(1,6):
-                data={'nombre':f'Faena Demo {i}','mandante':'Mandante ficticio','contrato':f'DEMO-{i}','estado':'Activo'}
+                data={'nombre':f'Faena Demo {i}','mandante':'Mandante ficticio','contrato':f'DEMO-{i}','estado':'Activo','ubicacion':'Demo','responsable':'Demo'}
                 c.execute("INSERT INTO operaciones(empresa_id,modulo,datos) SELECT %s,'faenas',%s WHERE NOT EXISTS(SELECT 1 FROM operaciones WHERE empresa_id=%s AND modulo='faenas' AND datos->>'nombre'=%s)",(eid,Json(data),eid,data['nombre']))
         print('Datos ficticios creados; sin archivos ni usuarios adicionales')
+    from full3 import register_full
+    register_full(app, db, audit, admin)
     frontend=Path(__file__).resolve().parent.parent/'frontend'
     @app.route('/<path:asset>')
     def frontend_asset(asset):

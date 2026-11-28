@@ -1,0 +1,1 @@
+(()=>{const root=document.documentElement;const apply=()=>root.dataset.theme=localStorage.getItem('mrhTheme')||'light';apply();document.getElementById('theme')?.addEventListener('click',()=>{localStorage.setItem('mrhTheme',root.dataset.theme==='dark'?'light':'dark');apply()})})();

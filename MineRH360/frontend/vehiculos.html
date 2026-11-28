@@ -296,7 +296,7 @@
             loader.classList.add('flex');
 
             try {
-                const loadingTask = pdfjsLib.getDocument({url:`${API_URL}/ver/${nombreArchivo}`, httpHeaders:authHeaders()});
+                const loadingTask = pdfjsLib.getDocument({url:`${API_URL}/ver/${encodeURIComponent(nombreArchivo)}`, httpHeaders:authHeaders()});
                 pdfDoc = await loadingTask.promise;
                 const page = await pdfDoc.getPage(1);
                 const viewport = page.getViewport({ scale: 1.5 });
@@ -321,8 +321,8 @@
             setTimeout(() => { modal.classList.add('hidden'); pdfDoc = null; }, 300);
         }
 
-        function descargarDesdeVisor() { downloadPrivate(`${API_URL}/descargar/${nombreArchivoActual}`); }
-        function descargarDocumento(nombre) { downloadPrivate(`${API_URL}/descargar/${nombre}`); }
+        function descargarDesdeVisor() { downloadPrivate(`${API_URL}/descargar/${encodeURIComponent(nombreArchivoActual)}`); }
+        function descargarDocumento(nombre) { downloadPrivate(`${API_URL}/descargar/${encodeURIComponent(nombre)}`); }
 
         document.getElementById('formVehiculo').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -348,7 +348,8 @@
                 fd.append('fecha_emision', formData.get('fecha_emision'));
                 fd.append('fecha_vencimiento', formData.get('fecha_vencimiento'));
                 // No enviamos estado, el backend lo calcula
-                await fetch(`${API_URL}/subir-vehiculo`, { method: 'POST', body: fd });
+                const res = await fetch(`${API_URL}/subir-vehiculo`, { method: 'POST', body: fd });
+                if(!res.ok){const err=await res.json().catch(()=>({}));alert(`${i} registrados. ${err.error||'Error de subida'}`);cargarDocsVehiculo(patenteActual);return;}
             }
             alert('Documentos subidos. El estado se calculó automáticamente.');
             form.reset();
@@ -376,7 +377,7 @@
             event.target.value = '';
         }
 
-        function cerrarSesion() { sessionStorage.removeItem('minerhToken'); localStorage.clear(); window.location.href = 'login.html'; }
+        function cerrarSesion() { closeMineSession(); }
         document.addEventListener('DOMContentLoaded', cargarVehiculos);
     </script>
 </body>
